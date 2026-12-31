@@ -1,0 +1,524 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEPP STORE</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ background:#080d19;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding-bottom:90px;
+}
+
+nav{
+ padding:18px 22px;
+ background:#101827;
+ border-bottom:1px solid #278aff;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.logo{font-size:24px;color:#39aaff;font-weight:bold}
+.menu-btn{font-size:28px;cursor:pointer}
+
+#overlay{
+ position:fixed;inset:0;
+ background:#0009;z-index:999;display:none;
+}
+
+#sidebar{
+ position:fixed;top:0;left:-310px;
+ width:290px;max-width:85%;height:100%;
+ background:white;color:#222;z-index:1000;
+ padding:20px;transition:.3s;
+}
+
+#sidebar.active{left:0}
+
+.menu-header{
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #ddd;
+ padding-bottom:15px;
+}
+
+.menu-header h2{color:#087bff}
+.menu-item{
+ padding:18px 10px;border-bottom:1px solid #ddd;
+ cursor:pointer;
+}
+
+.banner{
+ margin:20px auto;max-width:1000px;
+ padding:35px 10px;text-align:center;
+ border-radius:18px;
+ background:linear-gradient(120deg,#001b50,#087bff,#111827);
+ background-size:300% 300%;
+ animation:gerak 5s infinite;
+}
+
+@keyframes gerak{
+ 50%{background-position:100% 50%}
+}
+
+.banner h1{
+ font-size:38px;text-shadow:0 0 15px cyan;
+}
+
+.intro{
+ padding:15px 22px;max-width:1000px;margin:auto;
+}
+
+span{color:#39aaff}
+
+.card{
+ width:calc(100% - 36px);max-width:650px;
+ margin:20px auto;padding:22px;
+ background:#121d30;border:1px solid #29466d;
+ border-radius:15px;text-align:center;
+}
+
+input{
+ width:100%;padding:14px;margin:8px 0;
+ border:1px solid #345477;border-radius:9px;
+ background:#091321;color:white;
+}
+
+button{
+ width:100%;padding:14px;margin-top:10px;
+ background:linear-gradient(90deg,#087bff,#35baff);
+ border:0;border-radius:9px;color:white;
+ font-weight:bold;font-size:15px;cursor:pointer;
+}
+
+.switch{background:transparent;color:#62baff}
+
+.product{
+ margin:15px 0;padding:17px;
+ background:#0a1527;border-radius:12px;
+ border:1px solid #29466d;
+}
+
+.price{color:#50bdff;font-size:21px;font-weight:bold}
+
+#shop,#profile,#pembayaran{display:none}
+
+#message{color:#68bdff}
+
+#qris{
+ width:100%;max-width:330px;border-radius:12px;
+}
+
+.footer{
+ text-align:center;padding:25px;color:#8496ae;
+}
+
+#bottomNav{
+ display:none;
+ position:fixed;
+ bottom:10px;left:10px;right:10px;
+ background:white;color:#222;
+ border-radius:18px;padding:8px;
+ z-index:500;
+ box-shadow:0 4px 20px #0005;
+ justify-content:space-around;
+}
+
+.navItem{
+ background:transparent;color:#555;
+ width:50%;margin:0;padding:10px 5px;
+}
+
+.navItem.active{
+ background:#080d19;color:white;
+ border-radius:12px;
+}
+
+.profileInfo{
+ background:#0a1527;border:1px solid #29466d;
+ border-radius:12px;padding:15px;margin-top:15px;
+ text-align:left;
+}
+
+@media(min-width:768px){
+ .banner h1{font-size:48px}
+ .card{padding:30px}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+ <div class="logo">ZEPP STORE</div>
+ <div class="menu-btn" onclick="bukaMenu()">☰</div>
+</nav>
+
+<div id="overlay" onclick="tutupMenu()"></div>
+
+<div id="sidebar">
+ <div class="menu-header">
+  <h2>ZEPP STORE</h2>
+  <button onclick="tutupMenu()">✕</button>
+ </div>
+
+ <h3>INFORMASI</h3>
+
+ <div class="menu-item" onclick="caraKerja()">
+ ☰ &nbsp; Cara Kerja
+ </div>
+
+ <div class="menu-item">👑 Owner : zepp</div>
+ <div class="menu-item">🛡️ Admin : dim</div>
+</div>
+
+<div class="banner">
+ <h1>ZEPP STORE</h1>
+ <p>WELCOME TO MY STORE</p>
+ <p>JUAL BELI AKUN FREE FIRE</p>
+</div>
+
+<!-- LOGIN -->
+
+<div id="loginPage">
+
+ <div class="intro">
+  <h2>WELCOME TO <span>ZEPP STORE</span></h2>
+  <p>Login untuk masuk ke toko kami.</p>
+ </div>
+
+ <div class="card">
+  <h2 id="judul">LOGIN</h2>
+
+  <input id="username" placeholder="Username">
+  <input id="gmail" placeholder="Gmail" style="display:none">
+  <input id="password" type="password" placeholder="Password">
+  <input id="confirm" type="password"
+   placeholder="Konfirmasi password" style="display:none">
+
+  <button onclick="masuk()" id="mainBtn">LOGIN</button>
+
+  <button class="switch" onclick="ganti()" id="switchBtn">
+   Belum punya akun? Daftar
+  </button>
+
+  <p id="message"></p>
+ </div>
+</div>
+
+<!-- TOKO -->
+
+<div id="shop">
+
+ <div class="intro">
+  <h2>SELAMAT DATANG DI <span>ZEPP STORE</span></h2>
+  <p>Pilih akun Free Fire yang kamu inginkan!</p>
+ </div>
+
+ <div class="card">
+  <h2>🔥 KATALOG AKUN FF 🔥</h2>
+
+  <div class="product">
+   <h3>AKUN FF 01</h3>
+   <p>Bundle keren dan koleksi skin</p>
+   <p class="price">Rp150.000</p>
+   <button onclick="beli('AKUN FF 01','Rp150.000')">
+    BELI SEKARANG
+   </button>
+  </div>
+
+  <div class="product">
+   <h3>AKUN FF 02</h3>
+   <p>Koleksi karakter dan skin</p>
+   <p class="price">Rp200.000</p>
+   <button onclick="beli('AKUN FF 02','Rp200.000')">
+    BELI SEKARANG
+   </button>
+  </div>
+
+  <div class="product">
+   <h3>AKUN FF 03</h3>
+   <p>Koleksi bundle spesial</p>
+   <p class="price">Rp300.000</p>
+   <button onclick="beli('AKUN FF 03','Rp300.000')">
+    BELI SEKARANG
+   </button>
+  </div>
+
+ </div>
+</div>
+
+<!-- PROFIL -->
+
+<div id="profile">
+
+ <div class="card">
+  <h2>AKUN SAYA</h2>
+
+  <h1>👤</h1>
+
+  <h2 id="profileName">Username</h2>
+  <p id="profileGmail"></p>
+
+  <div class="profileInfo">
+   <p>Status: <b>Member</b></p>
+   <p>Bergabung: <b id="joinDate"></b></p>
+  </div>
+
+  <button onclick="logout()">LOGOUT</button>
+ </div>
+</div>
+
+<!-- PEMBAYARAN -->
+
+<div id="pembayaran">
+
+ <div class="card">
+  <h2>PEMBAYARAN QRIS</h2>
+  <p>ZEPP STORE</p>
+
+  <h3 id="namaProduk"></h3>
+  <h2 class="price" id="hargaProduk"></h2>
+
+  <img id="qris" src="1000089568.jpg"
+   alt="QRIS ZEPP STORE">
+
+  <p>Scan QRIS menggunakan aplikasi pembayaran.</p>
+  <p>Periksa nama merchant dan nominal sebelum membayar.</p>
+
+  <button onclick="konfirmasi()">
+   KONFIRMASI VIA WHATSAPP
+  </button>
+
+  <button class="switch" onclick="kembali()">
+   KEMBALI KE TOKO
+  </button>
+ </div>
+</div>
+
+<!-- MENU BAWAH -->
+
+<div id="bottomNav">
+
+ <button class="navItem active"
+  onclick="bukaHalaman('shop',this)">
+  🛍️<br>Beli Akun FF
+ </button>
+
+ <button class="navItem"
+  onclick="bukaHalaman('profile',this)">
+  👤<br>Akun
+ </button>
+
+</div>
+
+<div class="footer">
+ © 2026 ZEPP STORE | All Rights Reserved
+</div>
+
+<script>
+
+let daftar=false;
+let produk="";
+let harga="";
+let activeUser="";
+
+let accounts=JSON.parse(
+ localStorage.getItem("zeppAccounts")||"{}"
+);
+
+function simpan(){
+ localStorage.setItem("zeppAccounts",
+  JSON.stringify(accounts));
+}
+
+function bukaMenu(){
+ document.getElementById("sidebar").classList.add("active");
+ document.getElementById("overlay").style.display="block";
+}
+
+function tutupMenu(){
+ document.getElementById("sidebar").classList.remove("active");
+ document.getElementById("overlay").style.display="none";
+}
+
+function caraKerja(){
+ tutupMenu();
+ alert("Pilih produk, periksa harga, lalu ikuti petunjuk pembayaran QRIS. Setelah itu hubungi admin ZEPP STORE.");
+}
+
+function ganti(){
+
+ daftar=!daftar;
+
+ document.getElementById("judul").innerText=
+  daftar?"DAFTAR AKUN":"LOGIN";
+
+ document.getElementById("gmail").style.display=
+  daftar?"block":"none";
+
+ document.getElementById("confirm").style.display=
+  daftar?"block":"none";
+
+ document.getElementById("mainBtn").innerText=
+  daftar?"DAFTAR":"LOGIN";
+
+ document.getElementById("switchBtn").innerText=
+  daftar?"Sudah punya akun? Login":"Belum punya akun? Daftar";
+
+ document.getElementById("message").innerText="";
+}
+
+function masuk(){
+
+ let u=document.getElementById("username").value.trim();
+ let g=document.getElementById("gmail").value.trim();
+ let p=document.getElementById("password").value;
+ let c=document.getElementById("confirm").value;
+ let m=document.getElementById("message");
+
+ if(!u||!p){
+  m.innerText="Isi username dan password!";
+  return;
+ }
+
+ if(daftar){
+
+  if(!/^[^\s@]+@gmail\.com$/i.test(g)){
+   m.innerText="Masukkan Gmail yang benar!";
+   return;
+  }
+
+  if(p!==c){
+   m.innerText="Password tidak sama!";
+   return;
+  }
+
+  if(accounts[u]){
+   m.innerText="Username sudah ada!";
+   return;
+  }
+
+  accounts[u]={
+   password:p,
+   gmail:g,
+   joined:new Date().toLocaleDateString("id-ID")
+  };
+
+  simpan();
+
+  alert("Pendaftaran berhasil! Silakan login.");
+
+  ganti();
+
+  document.getElementById("password").value="";
+  document.getElementById("confirm").value="";
+  return;
+ }
+
+ if(accounts[u]&&accounts[u].password===p){
+
+  activeUser=u;
+
+  document.getElementById("loginPage").style.display="none";
+  document.getElementById("shop").style.display="block";
+  document.getElementById("bottomNav").style.display="flex";
+
+  tampilProfil();
+
+ }else{
+  m.innerText="Username atau password salah!";
+ }
+}
+
+function tampilProfil(){
+
+ document.getElementById("profileName").innerText=activeUser;
+
+ document.getElementById("profileGmail").innerText=
+  accounts[activeUser].gmail||"-";
+
+ document.getElementById("joinDate").innerText=
+  accounts[activeUser].joined||"-";
+}
+
+function bukaHalaman(halaman,tombol){
+
+ document.getElementById("shop").style.display="none";
+ document.getElementById("profile").style.display="none";
+ document.getElementById("pembayaran").style.display="none";
+
+ document.getElementById(halaman).style.display="block";
+
+ document.querySelectorAll(".navItem").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ tombol.classList.add("active");
+
+ window.scrollTo(0,0);
+}
+
+function beli(nama,h){
+
+ produk=nama;
+ harga=h;
+
+ document.getElementById("namaProduk").innerText=nama;
+ document.getElementById("hargaProduk").innerText=h;
+
+ document.getElementById("shop").style.display="none";
+ document.getElementById("profile").style.display="none";
+ document.getElementById("pembayaran").style.display="block";
+
+ window.scrollTo(0,0);
+}
+
+function konfirmasi(){
+
+ let pesan="Halo admin ZEPP STORE, saya ingin konfirmasi pesanan: "+
+ produk+" - "+harga+". Mohon cek pembayaran saya.";
+
+ window.open("https://wa.me/62895622611329?text="+
+ encodeURIComponent(pesan),"_blank");
+}
+
+function kembali(){
+
+ document.getElementById("pembayaran").style.display="none";
+ document.getElementById("shop").style.display="block";
+
+ document.querySelectorAll(".navItem").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ document.querySelectorAll(".navItem")[0].classList.add("active");
+}
+
+function logout(){
+
+ document.getElementById("shop").style.display="none";
+ document.getElementById("profile").style.display="none";
+ document.getElementById("pembayaran").style.display="none";
+
+ document.getElementById("bottomNav").style.display="none";
+ document.getElementById("loginPage").style.display="block";
+
+ document.getElementById("username").value="";
+ document.getElementById("password").value="";
+
+ activeUser="";
+ window.scrollTo(0,0);
+}
+
+</script>
+
+</body>
+</html>
