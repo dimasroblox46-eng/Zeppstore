@@ -4,905 +4,485 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZEPP STORE</title>
-
 <style>
 *{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f3f7;color:#171717;transition:.2s}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
 
-:root{
---bg:#080d19;
---card:#121e31;
---inner:#091528;
---text:#fff;
---muted:#a0aabd;
---border:#263d5c;
-}
+.auth{max-width:420px;margin:45px auto;padding:25px;background:white;border-radius:22px;box-shadow:0 5px 25px #0001}
+.auth h1{text-align:center;color:#1685ed}
+.auth input,.edit-input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px}
+.primary{background:#1685ed;color:white;border:0;padding:14px;border-radius:12px;font-weight:bold}
+.full{width:100%;margin-top:12px}
+.switch{border:0;background:none;color:#1685ed;padding:12px}
+.topbar{margin:15px auto;max-width:950px;background:white;border-radius:50px;padding:10px;display:flex;align-items:center;justify-content:space-around;gap:7px}
+.circle{width:45px;height:45px;border:0;border-radius:50%;background:#eee;font-size:20px;position:relative}
+.avatar-small{width:45px;height:45px;border-radius:50%;object-fit:cover}
+.badge{position:absolute;right:-3px;top:-4px;background:#111;color:white;border-radius:50%;font-size:11px;padding:4px 6px}
+main{max-width:750px;margin:auto;padding:10px 15px 100px}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(130deg,#087cf0,#064caa);color:white;text-align:center;padding:45px 15px;border-radius:25px;margin:15px 0}
+.hero h1{font-size:36px;margin:0 0 10px}
+.card{background:white;border-radius:20px;padding:20px;margin:15px 0}
+.product{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{color:#1685ed;font-weight:bold}
+.product button{padding:10px 15px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 4px;z-index:4}
+.bottom button{border:0;background:none;font-size:12px}
+.bottom span{display:block;font-size:22px;margin-bottom:4px}
+#sidebar{display:none;position:fixed;z-index:10;right:0;top:0;bottom:0;width:270px;max-width:85%;background:white;padding:20px;box-shadow:0 0 0 100vw #0008}
+#sidebar button{display:block;width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;text-align:left;background:#eee}
+.cover{height:170px;background:linear-gradient(120deg,#1685ed,#111);background-size:cover;background-position:center}
+.profile-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid white;margin-top:-50px;background:#ddd}
+.profile-info{text-align:center;padding-bottom:20px}
+.verified-badge{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-left:6px;display:inline-block}
+.status-ok{color:#15803d}
+.status-err{color:#dc2626}
 
-body.light{
---bg:#f5f5f5;
---card:#fff;
---inner:#f0f2f6;
---text:#171717;
---muted:#777;
---border:#ddd;
-}
+/* Donasi */
+.nominal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.nominal-btn{padding:14px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:bold;color:#1e293b}
+.nominal-btn.active{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+.custom-input-wrap{display:flex;align-items:center;gap:8px;width:100%;padding:0 14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;background:#fff}
+.custom-prefix{font-weight:bold;color:#475569}
+.custom-input-wrap input{border:0;outline:none;width:100%;padding:14px 0;background:transparent;font-weight:bold}
+.qr-box{text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid #e2e8f0}
+.qr-amount{font-size:26px;font-weight:bold;margin-bottom:12px}
+.qr-img{width:220px;height:220px;object-fit:contain;border-radius:12px;background:#fff;padding:8px;border:1px solid #e2e8f0}
+.qr-note{font-size:13px;color:#475569;line-height:1.5;margin-top:12px}
 
-body{
-margin:0;
-background:var(--bg);
-color:var(--text);
-font-family:Arial,sans-serif;
-transition:.25s;
-padding-bottom:100px;
-}
-
-nav{
-height:65px;
-background:var(--card);
-border-bottom:2px solid var(--border);
-display:flex;
-justify-content:space-between;
-align-items:center;
-padding:0 15px;
-position:sticky;
-top:0;
-z-index:10;
-}
-
-.logo{
-color:#39aaff;
-font-size:20px;
-font-weight:bold;
-}
-
-.nav-right{
-display:flex;
-gap:12px;
-align-items:center;
-}
-
-.theme{
-width:40px;
-height:40px;
-border-radius:50%;
-border:1px solid var(--border);
-background:var(--inner);
-color:var(--text);
-font-size:22px;
-cursor:pointer;
-}
-
-.menu{
-font-size:25px;
-background:none;
-border:none;
-color:var(--text);
-cursor:pointer;
-}
-
-/* SIDEBAR */
-
-#overlay{
-position:fixed;
-inset:0;
-background:#0009;
-z-index:99;
-display:none;
-}
-
-#sidebar{
-position:fixed;
-top:0;
-left:-310px;
-width:290px;
-max-width:85%;
-height:100%;
-background:var(--card);
-color:var(--text);
-z-index:100;
-padding:20px;
-transition:.3s;
-}
-
-#sidebar.active{
-left:0;
-}
-
-.menu-header{
-display:flex;
-justify-content:space-between;
-align-items:center;
-border-bottom:1px solid var(--border);
-padding-bottom:15px;
-}
-
-.menu-header h2{
-color:#39aaff;
-}
-
-.close-btn{
-width:40px;
-padding:8px;
-background:var(--inner);
-color:var(--text);
-border:1px solid var(--border);
-border-radius:8px;
-}
-
-.menu-title{
-margin-top:25px;
-font-weight:bold;
-color:var(--muted);
-}
-
-.menu-item{
-padding:18px 10px;
-border-bottom:1px solid var(--border);
-cursor:pointer;
-font-size:16px;
-}
-
-.menu-item:active{
-background:var(--inner);
-}
-
-/* BANNER */
-
-.banner{
-margin:15px 0 30px;
-padding:40px 15px;
-text-align:center;
-background:linear-gradient(120deg,#087bff,#00346e);
-border-radius:0 0 25px 25px;
-}
-
-.banner h1{
-font-size:34px;
-margin:0 0 15px;
-text-shadow:0 0 12px cyan;
-}
-
-.banner p{
-font-size:17px;
-color:white;
-}
-
-.container{
-width:100%;
-max-width:700px;
-margin:auto;
-padding:0 20px;
-}
-
-.page{display:none}
-.page.active{display:block}
-
-.card{
-background:var(--card);
-border:1px solid var(--border);
-border-radius:22px;
-padding:22px;
-margin:20px 0;
-}
-
-.product{
-background:var(--inner);
-border:1px solid var(--border);
-border-radius:13px;
-padding:20px 12px;
-margin:13px 0;
-text-align:center;
-}
-
-.price{
-font-size:22px;
-font-weight:bold;
-color:#39aaff;
-}
-
-.main-btn{
-width:100%;
-padding:15px;
-background:linear-gradient(90deg,#087bff,#35baff);
-color:white;
-border:0;
-border-radius:10px;
-font-size:16px;
-font-weight:bold;
-margin-top:12px;
-cursor:pointer;
-}
-
-input{
-width:100%;
-padding:15px;
-border-radius:12px;
-border:1px solid var(--border);
-background:var(--inner);
-color:var(--text);
-margin:8px 0;
-font-size:15px;
-}
-
-.profile{
-text-align:center;
-padding:30px 18px;
-}
-
-.avatar{
-width:90px;
-height:90px;
-border-radius:50%;
-background:#087bff;
-display:flex;
-justify-content:center;
-align-items:center;
-margin:25px auto;
-font-size:45px;
-}
-
-.profile h2{
-font-size:30px;
-}
-
-.email{
-font-size:17px;
-overflow-wrap:anywhere;
-}
-
-.info{
-text-align:left;
-background:var(--inner);
-border:1px solid var(--border);
-padding:22px;
-border-radius:18px;
-margin-top:25px;
-}
-
-.info p{
-font-size:17px;
-line-height:1.6;
-color:var(--text);
-margin:12px 0;
-}
-
-.switch{
-background:none;
-border:0;
-color:#39aaff;
-width:100%;
-padding:15px;
-cursor:pointer;
-}
-
-/* NAVIGASI BAWAH */
-
-.bottom-nav{
-position:fixed;
-bottom:10px;
-left:50%;
-transform:translateX(-50%);
-width:calc(100% - 30px);
-max-width:650px;
-background:var(--card);
-border:1px solid var(--border);
-border-radius:25px;
-padding:10px;
-display:none;
-gap:8px;
-z-index:20;
-box-shadow:0 5px 25px #0002;
-}
-
-.bottom-nav button{
-flex:1;
-padding:13px 5px;
-border:0;
-border-radius:17px;
-background:transparent;
-color:var(--muted);
-font-size:15px;
-font-weight:bold;
-cursor:pointer;
-}
-
-.bottom-nav button.active{
-background:var(--bg);
-color:#168aff;
-}
-
-.bottom-nav span{
-display:block;
-font-size:23px;
-margin-bottom:5px;
-}
-
-.footer{
-text-align:center;
-color:var(--muted);
-padding:30px 10px;
-font-size:13px;
-}
-
-#qris{
-width:100%;
-max-width:300px;
-display:block;
-margin:20px auto;
-border-radius:12px;
-}
-
-@media(min-width:700px){
-.banner h1{font-size:42px}
-.card{padding:30px}
-}
+body.dark{background:#10131a;color:#f5f5f5}
+body.dark .topbar,body.dark .card,body.dark .auth,body.dark .bottom,body.dark .profile-card,body.dark #sidebar{background:#202631;color:white}
+body.dark .bottom button{color:white}
+body.dark #sidebar button{background:#303846;color:white}
+body.dark .auth input,body.dark .edit-input{background:#303846;color:white;border-color:#444}
+body.dark .circle{background:#303846;color:white}
+body.dark .switch{color:#65b5ff}
+body.dark .nominal-btn{background:#303846;color:#fff;border-color:#475569}
+body.dark .nominal-btn.active{background:#1685ed;color:#fff;border-color:#1685ed}
+body.dark .custom-input-wrap{background:#303846;border-color:#444}
+body.dark .custom-prefix{color:#cbd5e1}
+body.dark .qr-note{color:#cbd5e1}
+body.dark .status-ok{color:#4ade80}
+body.dark .status-err{color:#f87171}
 </style>
 </head>
-
 <body>
 
-<nav>
-<div class="logo">ZEPP STORE</div>
+<section id="auth" class="hidden">
+ <div class="auth" id="loginBox">
+  <h1>ZEPP STORE</h1>
+  <h2>Login Akun</h2>
+  <input id="loginUser" placeholder="Username">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button class="primary full" id="loginBtn">LOGIN</button>
+  <p style="text-align:center">Belum punya akun?</p>
+  <button class="switch full" id="showRegister">BUAT AKUN / DAFTAR</button>
+ </div>
 
-<div class="nav-right">
-<button class="theme" id="themeBtn"
-onclick="toggleTheme()">☾</button>
-
-<button class="menu" onclick="bukaMenu()">☰</button>
-</div>
-</nav>
-
-<!-- SIDEBAR MENU -->
-
-<div id="overlay" onclick="tutupMenu()"></div>
-
-<div id="sidebar">
-
-<div class="menu-header">
-<h2>ZEPP STORE</h2>
-<button class="close-btn" onclick="tutupMenu()">✕</button>
-</div>
-
-<div class="menu-title">MENU UTAMA</div>
-
-<div class="menu-item"
-onclick="pilihHalaman('beli')">
-🛍️ &nbsp; Beli Akun FF
-</div>
-
-<div class="menu-item"
-onclick="pilihHalaman('akun')">
-👤 &nbsp; Akun Saya
-</div>
-
-<div class="menu-title">INFORMASI</div>
-
-<div class="menu-item" onclick="caraKerja()">
-☰ &nbsp; Cara Kerja
-</div>
-
-<div class="menu-item" onclick="pengaturan()">
-⚙️ &nbsp; Pengaturan Tema
-</div>
-
-<div class="menu-item" onclick="logout()">
-🚪 &nbsp; Logout
-</div>
-
-</div>
-
-<!-- LOGIN -->
-
-<section id="loginPage">
-
-<div class="banner">
-<h1>ZEPP STORE</h1>
-<p>WELCOME TO MY STORE</p>
-<p>JUAL BELI AKUN FREE FIRE</p>
-</div>
-
-<div class="container">
-<div class="card">
-
-<h2 id="formTitle">LOGIN AKUN</h2>
-
-<input id="username" placeholder="Username">
-
-<input id="gmail" placeholder="Gmail"
-style="display:none">
-
-<input id="password" type="password"
-placeholder="Password">
-
-<input id="confirm" type="password"
-placeholder="Konfirmasi password"
-style="display:none">
-
-<button class="main-btn" id="submitBtn"
-onclick="auth()">LOGIN</button>
-
-<button class="switch" id="switchBtn"
-onclick="switchAuth()">
-Belum punya akun? Daftar
-</button>
-
-<p id="message"></p>
-
-</div>
-</div>
+ <div class="auth hidden" id="registerBox">
+  <h1>ZEPP STORE</h1>
+  <h2>Daftar Akun</h2>
+  <input id="regUser" placeholder="Buat username">
+  <input id="regPass" type="password" placeholder="Buat password">
+  <button class="primary full" id="registerBtn">DAFTAR SEKARANG</button>
+  <p style="text-align:center">Sudah punya akun?</p>
+  <button class="switch full" id="showLogin">KEMBALI LOGIN</button>
+ </div>
 </section>
 
-<!-- BELI AKUN -->
+<section id="app" class="hidden">
+ <header class="topbar">
+  <button class="circle" id="countryBtn">🇮🇩</button>
+  <span class="circle" style="display:grid;place-items:center">🔋<small id="battery">--%</small></span>
+  <button class="circle" id="noticeBtn">🔔<span class="badge">2</span></button>
+  <button class="circle" id="profileTop"><img id="topAvatar" class="avatar-small" alt="Profil"></button>
+  <button class="circle" id="themeBtn">🌙</button>
+  <button class="circle" id="menuBtn" style="background:#111;color:white">☰</button>
+ </header>
 
-<section id="beli" class="page">
+ <main>
+  <section class="page active" id="homePage">
+   <div class="hero">
+    <h1>ZEPP STORE</h1>
+    <p>SELAMAT DATANG DI TOKO KAMI</p>
+    <p>Tempat jual beli akun game terpercaya</p>
+   </div>
+   <h2>🔥 Produk Terbaru</h2>
+   <div class="card product">
+    <div><b>Akun FF Sultan</b><p class="price">Rp150.000</p></div>
+    <button class="primary buy" data-name="Akun FF Sultan" data-price="150000">BELI</button>
+   </div>
+   <div class="card product">
+    <div><b>Akun FF Elite</b><p class="price">Rp100.000</p></div>
+    <button class="primary buy" data-name="Akun FF Elite" data-price="100000">BELI</button>
+   </div>
+   <div class="card product">
+    <div><b>Akun FF Murah</b><p class="price">Rp50.000</p></div>
+    <button class="primary buy" data-name="Akun FF Murah" data-price="50000">BELI</button>
+   </div>
+  </section>
 
-<div class="banner">
-<h1>ZEPP STORE</h1>
-<p>WELCOME TO MY STORE</p>
-<p>JUAL BELI AKUN FREE FIRE</p>
-</div>
+  <section class="page" id="giveawayPage">
+   <h2>🎁 Giveaway</h2>
+   <div class="card">
+    <h3>Klaim Kode Giveaway</h3>
+    <p>Masukkan kode promo/giveaway untuk mengaktifkan lencana centang biru pada profil akunmu.</p>
+    <label for="giveawayCode">Kode Giveaway</label>
+    <input id="giveawayCode" class="edit-input" placeholder="Masukkan kode (misal: DIMUKA-1A2B3C4D)" autocomplete="off">
+    <button type="button" class="primary full" id="claimGiveawayBtn">KLAIM KODE</button>
+    <p id="giveawayStatus" style="margin-top:12px;font-weight:bold;text-align:center"></p>
+   </div>
+  </section>
 
-<div class="container">
+  <section class="page" id="accountPage">
+   <h2>👤 Akun Saya</h2>
+   <div class="profile-card card" style="padding:0">
+    <div class="cover" id="coverPreview"></div>
+    <div class="profile-info">
+     <img id="profilePreview" class="profile-photo" alt="Foto profil">
+     <h2><span id="displayName">Pengguna</span><img src="centangbiru1045.png" id="verifiedBadge" class="verified-badge hidden" alt="Terverifikasi"></h2>
+     <p id="memberStatus">Member ZEPP STORE</p>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Edit Profil</h3>
+    <label for="editName">Username</label>
+    <input id="editName" class="edit-input">
+    <label for="photoFile">Foto Profil</label>
+    <input id="photoFile" type="file" accept="image/*" class="edit-input">
+    <label for="bannerFile">Banner Profil</label>
+    <input id="bannerFile" type="file" accept="image/*" class="edit-input">
+    <button class="primary full" id="saveProfile">SIMPAN PROFIL</button>
+   </div>
+  </section>
 
-<h2>SELAMAT DATANG DI
-<span style="color:#39aaff">ZEPP STORE</span>
-</h2>
+  <section class="page" id="donatePage">
+   <h2>💸 Donasi</h2>
+   <div class="card">
+    <h3>Pilih nominal</h3>
+    <div class="nominal-grid" id="nominalList">
+     <button type="button" class="nominal-btn" data-val="1000">Rp1.000</button>
+     <button type="button" class="nominal-btn" data-val="2000">Rp2.000</button>
+     <button type="button" class="nominal-btn active" data-val="5000">Rp5.000</button>
+     <button type="button" class="nominal-btn" data-val="10000">Rp10.000</button>
+     <button type="button" class="nominal-btn" data-val="15000">Rp15.000</button>
+     <button type="button" class="nominal-btn" data-val="20000">Rp20.000</button>
+     <button type="button" class="nominal-btn" data-val="25000">Rp25.000</button>
+     <button type="button" class="nominal-btn" data-val="50000">Rp50.000</button>
+    </div>
 
-<p>Pilih akun Free Fire yang kamu inginkan!</p>
+    <label for="customNominal">Atau ketik sendiri</label>
+    <div class="custom-input-wrap">
+     <span class="custom-prefix">Rp</span>
+     <input id="customNominal" type="number" min="100" step="100" value="5000" placeholder="5000">
+    </div>
 
-<div class="card">
+    <div class="qr-box">
+     <div class="qr-amount" id="qrAmountText">Rp5.000</div>
+     <img id="qrImage" class="qr-img" src="1000089568.jpg" alt="Kode QR Donasi">
+     <button type="button" class="primary full" id="saveQrBtn">Simpan gambar QR</button>
+     <p class="qr-note">
+      Scan pakai DANA, GoPay, OVO, ShopeePay, atau m-banking. Penerima: Xyuuka, Retail. Kalau QR diganti nominalnya, scan ulang.
+     </p>
+    </div>
+   </div>
+  </section>
 
-<h3 style="text-align:center">
-🔥 KATALOG AKUN FF 🔥
-</h3>
+  <section class="page" id="settingsPage">
+   <h2>⚙️ Pengaturan</h2>
+   <div class="card">
+    <button class="primary full" id="settingsTheme">Ganti Mode Terang / Gelap</button>
+    <button class="primary full" id="settingsCountry">🇮🇩 Indonesia / 🇬🇧 English</button>
+    <button class="primary full" id="logoutBtn" style="background:#e53935">LOGOUT</button>
+   </div>
+  </section>
+ </main>
 
-<div class="product">
-<h3>AKUN FF 01</h3>
-<p>Bundle keren dan koleksi skin</p>
-<div class="price">Rp150.000</div>
-
-<button class="main-btn"
-onclick="beli('AKUN FF 01',150000)">
-BELI SEKARANG
-</button>
-</div>
-
-<div class="product">
-<h3>AKUN FF 02</h3>
-<p>Koleksi karakter dan skin</p>
-<div class="price">Rp200.000</div>
-
-<button class="main-btn"
-onclick="beli('AKUN FF 02',200000)">
-BELI SEKARANG
-</button>
-</div>
-
-<div class="product">
-<h3>AKUN FF 03</h3>
-<p>Koleksi bundle spesial</p>
-<div class="price">Rp300.000</div>
-
-<button class="main-btn"
-onclick="beli('AKUN FF 03',300000)">
-BELI SEKARANG
-</button>
-</div>
-
-<button class="main-btn"
-onclick="logout()">
-LOGOUT
-</button>
-
-</div>
-</div>
+ <nav class="bottom">
+  <button data-page="homePage"><span>🏠</span>Home</button>
+  <button data-page="giveawayPage"><span>🎁</span>Giveaway</button>
+  <button data-page="accountPage"><span>👤</span>Akun</button>
+  <button data-page="settingsPage"><span>⚙️</span>Setting</button>
+ </nav>
 </section>
 
-<!-- AKUN SAYA -->
-
-<section id="akun" class="page">
-
-<div class="banner">
-<p>WELCOME TO MY STORE</p>
-<p>JUAL BELI AKUN FREE FIRE</p>
-</div>
-
-<div class="container">
-
-<div class="card profile">
-
-<h1>AKUN SAYA</h1>
-
-<div class="avatar">👤</div>
-
-<h2 id="profileName">Member</h2>
-
-<p class="email" id="profileEmail">
-email@gmail.com
-</p>
-
-<div class="info">
-
-<p>Status: <b>Member</b></p>
-
-<p>Owner: <b>zepp</b></p>
-
-<p>Admin: <b>dim</b></p>
-
-<p>Bergabung:
-<b id="joined">-</b>
-</p>
-
-</div>
-
-<button class="main-btn" onclick="logout()">
-LOGOUT
-</button>
-
-</div>
-</div>
-</section>
-
-<!-- PEMBAYARAN -->
-
-<section id="payment" class="page">
-
-<div class="container">
-
-<div class="card" style="text-align:center">
-
-<h2>PEMBAYARAN QRIS</h2>
-
-<p>ZEPP STORE</p>
-
-<h3 id="productName"></h3>
-
-<h2 class="price" id="productPrice"></h2>
-
-<img id="qris" src="1000089568.jpg"
-alt="QRIS ZEPP STORE">
-
-<p>Scan QRIS menggunakan aplikasi pembayaran.</p>
-
-<p>Periksa nama merchant dan nominal sebelum membayar.</p>
-
-<button class="main-btn" onclick="confirmWA()">
-KONFIRMASI VIA WHATSAPP
-</button>
-
-<button class="switch" onclick="showPage('beli')">
-KEMBALI KE TOKO
-</button>
-
-</div>
-</div>
-</section>
-
-<!-- NAVIGASI BAWAH -->
-
-<div class="bottom-nav" id="bottomNav">
-
-<button id="navBeli" class="active"
-onclick="showPage('beli')">
-<span>🛍️</span>
-Beli Akun FF
-</button>
-
-<button id="navAkun"
-onclick="showPage('akun')">
-<span>👤</span>
-Akun
-</button>
-
-</div>
-
-<div class="footer">
-© 2026 ZEPP STORE | All Rights Reserved
-</div>
+<aside id="sidebar">
+ <h2>ZEPP STORE</h2>
+ <button data-page="homePage">🏠 Beranda</button>
+ <button data-page="giveawayPage">🎁 Giveaway</button>
+ <button data-page="accountPage">👤 Akun Saya</button>
+ <button data-page="donatePage">💸 Donasi</button>
+ <button data-page="settingsPage">⚙️ Pengaturan</button>
+ <button id="sideLogout">🚪 Logout</button>
+ <button id="closeMenu">❌ Tutup Menu</button>
+</aside>
 
 <script>
+const $ = id => document.getElementById(id);
+const VALID_GIVEAWAY_CODE = 'DIMUKA-1A2B3C4D';
+const getUsers = () => JSON.parse(localStorage.getItem('zeppUsers') || '{}');
+const saveUsers = users => localStorage.setItem('zeppUsers', JSON.stringify(users));
+let currentUser = localStorage.getItem('zeppSession');
 
-let accounts=JSON.parse(
-localStorage.getItem("zeppAccounts")||"{}"
-);
-
-let currentUser=null;
-let daftar=false;
-let produk="";
-let harga=0;
-
-/* TEMA */
-
-function toggleTheme(){
-
-document.body.classList.toggle("light");
-
-let light=document.body.classList.contains("light");
-
-document.getElementById("themeBtn").innerText=
-light?"☀":"☾";
-
-localStorage.setItem(
-"zeppTheme",
-light?"light":"dark"
-);
-
+function showAuth(){
+ $('auth').classList.remove('hidden');
+ $('app').classList.add('hidden');
+ $('loginBox').classList.remove('hidden');
+ $('registerBox').classList.add('hidden');
 }
-
-function loadTheme(){
-
-if(localStorage.getItem("zeppTheme")==="light"){
-
-document.body.classList.add("light");
-
-document.getElementById("themeBtn").innerText="☀";
-
+function openApp(){
+ $('auth').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ loadProfile();
+ renderGiveawayStatus();
 }
-
-}
-
-/* MENU */
-
-function bukaMenu(){
-
-document.getElementById("sidebar")
-.classList.add("active");
-
-document.getElementById("overlay")
-.style.display="block";
-
-}
-
-function tutupMenu(){
-
-document.getElementById("sidebar")
-.classList.remove("active");
-
-document.getElementById("overlay")
-.style.display="none";
-
-}
-
-function pilihHalaman(id){
-
-tutupMenu();
-
-showPage(id);
-
-}
-
-function caraKerja(){
-
-tutupMenu();
-
-alert(
-"1. Pilih akun Free Fire.\n"+
-"2. Tekan BELI SEKARANG.\n"+
-"3. Scan QRIS.\n"+
-"4. Konfirmasi pembayaran melalui WhatsApp admin ZEPP STORE."
-);
-
-}
-
-function pengaturan(){
-
-tutupMenu();
-
-toggleTheme();
-
-}
-
-/* LOGIN DAN DAFTAR */
-
-function switchAuth(){
-
-daftar=!daftar;
-
-document.getElementById("formTitle").innerText=
-daftar?"DAFTAR AKUN":"LOGIN AKUN";
-
-document.getElementById("gmail").style.display=
-daftar?"block":"none";
-
-document.getElementById("confirm").style.display=
-daftar?"block":"none";
-
-document.getElementById("submitBtn").innerText=
-daftar?"DAFTAR":"LOGIN";
-
-document.getElementById("switchBtn").innerText=
-daftar?"Sudah punya akun? Login":
-"Belum punya akun? Daftar";
-
-document.getElementById("message").innerText="";
-
-}
-
-function auth(){
-
-let u=document.getElementById("username").value.trim();
-let g=document.getElementById("gmail").value.trim();
-let p=document.getElementById("password").value;
-let c=document.getElementById("confirm").value;
-
-let msg=document.getElementById("message");
-
-if(!u||!p){
-msg.innerText="Isi username dan password!";
-return;
-}
-
-if(daftar){
-
-if(!/^[^\s@]+@gmail\.com$/i.test(g)){
-msg.innerText="Masukkan Gmail yang benar!";
-return;
-}
-
-if(p.length<6){
-msg.innerText="Password minimal 6 karakter!";
-return;
-}
-
-if(p!==c){
-msg.innerText="Password tidak sama!";
-return;
-}
-
-if(accounts[u]){
-msg.innerText="Username sudah digunakan!";
-return;
-}
-
-accounts[u]={
-username:u,
-gmail:g,
-password:p,
-joined:new Date().toLocaleDateString("id-ID")
-};
-
-localStorage.setItem(
-"zeppAccounts",
-JSON.stringify(accounts)
-);
-
-alert("Pendaftaran berhasil!");
-
-switchAuth();
-
-document.getElementById("password").value="";
-document.getElementById("confirm").value="";
-
-}else{
-
-if(accounts[u]&&accounts[u].password===p){
-
-currentUser=u;
-
-document.getElementById("loginPage")
-.style.display="none";
-
-document.getElementById("bottomNav")
-.style.display="flex";
-
-updateProfile();
-
-showPage("beli");
-
-}else{
-
-msg.innerText="Username atau password salah!";
-
-}
-
-}
-
-}
-
-/* PROFIL */
-
-function updateProfile(){
-
-let user=accounts[currentUser];
-
-document.getElementById("profileName").innerText=
-user.username;
-
-document.getElementById("profileEmail").innerText=
-user.gmail;
-
-document.getElementById("joined").innerText=
-user.joined;
-
-}
-
-/* NAVIGASI */
-
 function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ $('sidebar').style.display='none';
+ if(id === 'giveawayPage') renderGiveawayStatus();
+}
 
-document.querySelectorAll(".page").forEach(page=>{
-page.classList.remove("active");
+$('showRegister').addEventListener('click',()=>{
+ $('loginBox').classList.add('hidden');
+ $('registerBox').classList.remove('hidden');
+});
+$('showLogin').addEventListener('click',()=>{
+ $('registerBox').classList.add('hidden');
+ $('loginBox').classList.remove('hidden');
 });
 
-document.getElementById(id).classList.add("active");
+$('registerBtn').addEventListener('click',()=>{
+ const username=$('regUser').value.trim();
+ const password=$('regPass').value;
+ if(!username||!password){alert('Isi username dan password!');return}
+ const users=getUsers();
+ if(users[username]){alert('Username sudah digunakan!');return}
+ users[username]={password,photo:'',banner:'',verified:false};
+ saveUsers(users);
+ localStorage.setItem('zeppSession',username);
+ currentUser=username;
+ alert('Pendaftaran berhasil!');
+ openApp();
+});
 
-document.getElementById("navBeli").classList.toggle(
-"active",id==="beli"
-);
+$('loginBtn').addEventListener('click',()=>{
+ const username=$('loginUser').value.trim();
+ const password=$('loginPass').value;
+ const users=getUsers();
+ if(!users[username]||users[username].password!==password){
+  alert('Username atau password salah!');
+  return;
+ }
+ localStorage.setItem('zeppSession',username);
+ currentUser=username;
+ openApp();
+});
 
-document.getElementById("navAkun").classList.toggle(
-"active",id==="akun"
-);
-
-window.scrollTo(0,0);
-
+function userData(){
+ return getUsers()[currentUser] || {};
 }
 
-/* PEMBELIAN */
-
-function beli(nama,h){
-
-produk=nama;
-harga=h;
-
-document.getElementById("productName").innerText=nama;
-
-document.getElementById("productPrice").innerText=
-"Rp"+h.toLocaleString("id-ID");
-
-showPage("payment");
-
+function loadProfile(){
+ if(!currentUser)return;
+ const data=userData();
+ const isVerified=Boolean(data.verified);
+ $('displayName').textContent=currentUser;
+ $('editName').value=currentUser;
+ $('profilePreview').src=data.photo||'https://placehold.co/150x150?text=User';
+ $('topAvatar').src=data.photo||'https://placehold.co/100x100?text=User';
+ $('coverPreview').style.backgroundImage=data.banner?'url("'+data.banner+'")':'';
+ $('verifiedBadge').classList.toggle('hidden',!isVerified);
+ $('memberStatus').textContent=isVerified?'Member Terverifikasi ZEPP STORE':'Member ZEPP STORE';
 }
 
-/* WHATSAPP */
-
-function confirmWA(){
-
-let pesan=
-"Halo admin ZEPP STORE, saya ingin membeli "+
-produk+" dengan harga Rp"+
-harga.toLocaleString("id-ID")+
-". Mohon informasi pembayaran.";
-
-window.open(
-"https://wa.me/62895622611329?text="+
-encodeURIComponent(pesan),
-"_blank"
-);
-
+function renderGiveawayStatus(){
+ const statusEl=$('giveawayStatus');
+ if(!statusEl||!currentUser)return;
+ const isVerified=Boolean(userData().verified);
+ if(isVerified){
+  statusEl.textContent='Lencana centang biru sudah aktif di akun ini.';
+  statusEl.className='status-ok';
+ }else{
+  statusEl.textContent='';
+  statusEl.className='';
+ }
 }
 
-/* LOGOUT LANGSUNG */
+$('claimGiveawayBtn').addEventListener('click',()=>{
+ if(!currentUser)return;
+ const code=$('giveawayCode').value.trim().toUpperCase();
+ const statusEl=$('giveawayStatus');
+ if(!code){
+  statusEl.textContent='Silakan masukkan kode giveaway terlebih dahulu.';
+  statusEl.className='status-err';
+  return;
+ }
+ if(code!==VALID_GIVEAWAY_CODE){
+  statusEl.textContent='Kode giveaway tidak valid.';
+  statusEl.className='status-err';
+  return;
+ }
+ const users=getUsers();
+ if(!users[currentUser])return;
+ users[currentUser].verified=true;
+ saveUsers(users);
+ $('giveawayCode').value='';
+ loadProfile();
+ statusEl.textContent='Berhasil! Kode diklaim dan centang biru sudah aktif di profilmu.';
+ statusEl.className='status-ok';
+});
+
+function readImageAsync(file){
+ return new Promise((resolve,reject)=>{
+  if(!file)return resolve(null);
+  if(file.size>2*1024*1024){
+   alert('Ukuran gambar maksimal 2 MB.');
+   return reject(new Error('File terlalu besar'));
+  }
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(new Error('Gagal membaca file'));
+  reader.readAsDataURL(file);
+ });
+}
+
+$('saveProfile').addEventListener('click',async()=>{
+ const users=getUsers();
+ const old=users[currentUser];
+ const newName=$('editName').value.trim();
+ if(!newName){alert('Username tidak boleh kosong');return}
+ if(newName!==currentUser&&users[newName]){alert('Username sudah digunakan');return}
+
+ try{
+  const newPhoto=await readImageAsync($('photoFile').files[0]);
+  const newBanner=await readImageAsync($('bannerFile').files[0]);
+
+  users[newName]={
+   ...old,
+   photo:newPhoto!==null?newPhoto:(old.photo||''),
+   banner:newBanner!==null?newBanner:(old.banner||''),
+   verified:Boolean(old.verified)
+  };
+  if(newName!==currentUser)delete users[currentUser];
+  saveUsers(users);
+  currentUser=newName;
+  localStorage.setItem('zeppSession',newName);
+  $('photoFile').value='';
+  $('bannerFile').value='';
+  loadProfile();
+  alert('Profil berhasil disimpan!');
+ }catch(e){
+  if(e && e.message === 'Gagal membaca file'){
+   alert('Terjadi kesalahan saat membaca gambar.');
+  }
+ }
+});
 
 function logout(){
+ localStorage.removeItem('zeppSession');
+ currentUser=null;
+ $('loginUser').value='';
+ $('loginPass').value='';
+ $('giveawayCode').value='';
+ $('sidebar').style.display='none';
+ showAuth();
+}
+$('logoutBtn').addEventListener('click',logout);
+$('sideLogout').addEventListener('click',logout);
 
-currentUser=null;
+function setTheme(mode){
+ document.body.classList.toggle('dark',mode==='dark');
+ localStorage.setItem('zeppTheme',mode);
+ $('themeBtn').textContent=mode==='dark'?'☀️':'🌙';
+}
+function toggleTheme(){
+ setTheme(document.body.classList.contains('dark')?'light':'dark');
+}
+$('themeBtn').addEventListener('click',toggleTheme);
+$('settingsTheme').addEventListener('click',toggleTheme);
+setTheme(localStorage.getItem('zeppTheme')||'light');
 
-tutupMenu();
-
-document.getElementById("bottomNav")
-.style.display="none";
-
-document.querySelectorAll(".page").forEach(page=>{
-page.classList.remove("active");
+$('menuBtn').addEventListener('click',()=>{$('sidebar').style.display='block'});
+$('closeMenu').addEventListener('click',()=>{$('sidebar').style.display='none'});
+document.querySelectorAll('[data-page]').forEach(btn=>{
+ btn.addEventListener('click',()=>showPage(btn.dataset.page));
 });
+$('profileTop').addEventListener('click',()=>showPage('accountPage'));
+$('countryBtn').addEventListener('click',()=>{
+ const english=$('countryBtn').textContent==='🇮🇩';
+ $('countryBtn').textContent=english?'🇬🇧':'🇮🇩';
+});
+$('settingsCountry').addEventListener('click',()=>{
+ $('countryBtn').textContent=$('countryBtn').textContent==='🇮🇩'?'🇬🇧':'🇮🇩';
+});
+$('noticeBtn').addEventListener('click',()=>alert('Belum ada notifikasi baru.'));
+document.querySelectorAll('.buy').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  const name=btn.dataset.name;
+  const price=Number(btn.dataset.price).toLocaleString('id-ID');
+  const message=encodeURIComponent('Halo Admin ZEPP STORE, saya ingin membeli '+name+' seharga Rp'+price);
+  window.open('https://wa.me/62895622611329?text='+message,'_blank');
+ });
+});
+if(navigator.getBattery){
+ navigator.getBattery().then(b=>{
+  function update(){ $('battery').textContent=Math.round(b.level*100)+'%'; }
+  update();b.addEventListener('levelchange',update);
+ }).catch(()=>{$('battery').textContent='--%'});
+}else{$('battery').textContent='--%'}
 
-document.getElementById("loginPage")
-.style.display="block";
+// Logika Donasi
+let selectedNominal = 5000;
+const formatRp = num => 'Rp' + Number(num || 0).toLocaleString('id-ID');
 
-document.getElementById("username").value="";
-document.getElementById("password").value="";
-
-document.getElementById("message").innerText="";
-
-window.scrollTo(0,0);
-
+function updateDonationNominal(val){
+ const clean = Math.max(0, parseInt(val, 10) || 0);
+ selectedNominal = clean;
+ $('qrAmountText').textContent = formatRp(clean);
+ document.querySelectorAll('.nominal-btn').forEach(btn=>{
+  btn.classList.toggle('active', Number(btn.dataset.val) === clean);
+ });
 }
 
-/* MULAI WEBSITE */
+document.querySelectorAll('.nominal-btn').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  const val = Number(btn.dataset.val);
+  $('customNominal').value = val;
+  updateDonationNominal(val);
+ });
+});
 
-loadTheme();
+$('customNominal').addEventListener('input',e=>{
+ updateDonationNominal(e.target.value);
+});
 
+$('customNominal').addEventListener('change',e=>{
+ const val = Math.max(100, parseInt(e.target.value, 10) || 100);
+ e.target.value = val;
+ updateDonationNominal(val);
+});
+
+$('saveQrBtn').addEventListener('click',()=>{
+ const img = $('qrImage');
+ if(!img.src)return;
+ const link = document.createElement('a');
+ link.href = img.src;
+ link.download = `qris-donasi-${selectedNominal || 'custom'}.jpg`;
+ document.body.appendChild(link);
+ link.click();
+ document.body.removeChild(link);
+});
+
+$('qrImage').addEventListener('error',()=>{
+ $('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=ZEPP-STORE-DONASI';
+});
+
+if(currentUser && getUsers()[currentUser]) openApp();
+else showAuth();
 </script>
-
 </body>
 </html>
