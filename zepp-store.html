@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEPP STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f3f7;color:#171717;transition:.2s}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.auth{max-width:420px;margin:45px auto;padding:25px;background:white;border-radius:22px;box-shadow:0 5px 25px #0001}
+.auth h1{text-align:center;color:#1685ed}
+.auth input,.edit-input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px}
+.primary{background:#1685ed;color:white;border:0;padding:14px;border-radius:12px;font-weight:bold}
+.full{width:100%;margin-top:12px}
+.switch{border:0;background:none;color:#1685ed;padding:12px}
+.topbar{margin:15px auto;max-width:950px;background:white;border-radius:50px;padding:10px;display:flex;align-items:center;justify-content:space-around;gap:7px}
+.circle{width:45px;height:45px;border:0;border-radius:50%;background:#eee;font-size:20px;position:relative}
+.avatar-small{width:45px;height:45px;border-radius:50%;object-fit:cover}
+.badge{position:absolute;right:-3px;top:-4px;background:#111;color:white;border-radius:50%;font-size:11px;padding:4px 6px}
+main{max-width:750px;margin:auto;padding:10px 15px 100px}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(130deg,#087cf0,#064caa);color:white;text-align:center;padding:45px 15px;border-radius:25px;margin:15px 0}
+.hero h1{font-size:36px;margin:0 0 10px}
+.card{background:white;border-radius:20px;padding:20px;margin:15px 0}
+.product{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{color:#1685ed;font-weight:bold}
+.product button{padding:10px 15px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 4px;z-index:4}
+.bottom button{border:0;background:none;font-size:12px}
+.bottom span{display:block;font-size:22px;margin-bottom:4px}
+#sidebar{display:none;position:fixed;z-index:10;right:0;top:0;bottom:0;width:270px;max-width:85%;background:white;padding:20px;box-shadow:0 0 0 100vw #0008}
+#sidebar button{display:block;width:100%;padding:14px;margin:8px 0;border:0;border-radius:12px;text-align:left;background:#eee}
+.cover{height:170px;background:linear-gradient(120deg,#1685ed,#111);background-size:cover;background-position:center}
+.profile-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid white;margin-top:-50px;background:#ddd}
+.profile-info{text-align:center;padding-bottom:20px}
+.verified-badge{width:20px;height:20px;vertical-align:middle;margin-left:6px;display:inline-block}
+.status-ok{color:#15803d}.status-err{color:#dc2626}
+.nominal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.nominal-btn{padding:14px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:bold;color:#1e293b}
+.nominal-btn.active{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
+.custom-input-wrap{display:flex;align-items:center;gap:8px;width:100%;padding:0 14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;background:#fff}
+.custom-prefix{font-weight:bold;color:#475569}
+.custom-input-wrap input{border:0;outline:none;width:100%;padding:14px 0;background:transparent;font-weight:bold}
+.qr-box{text-align:center;margin-top:18px;padding-top:16px;border-top:1px solid #e2e8f0}
+.qr-amount{font-size:26px;font-weight:bold;margin-bottom:12px}
+#qrSvg{display:block;width:220px;height:220px;margin:auto;border-radius:12px;border:1px solid #e2e8f0}
+.qr-note{font-size:13px;color:#475569;line-height:1.5;margin-top:12px}
+body.dark{background:#10131a;color:#f5f5f5}
+body.dark .topbar,body.dark .card,body.dark .auth,body.dark .bottom,body.dark #sidebar{background:#202631;color:white}
+body.dark .bottom button{color:white}
+body.dark #sidebar button,body.dark .circle{background:#303846;color:white}
+body.dark .auth input,body.dark .edit-input{background:#303846;color:white;border-color:#444}
+body.dark .switch{color:#65b5ff}
+body.dark .nominal-btn{background:#303846;color:#fff;border-color:#475569}
+body.dark .nominal-btn.active{background:#1685ed;border-color:#1685ed}
+body.dark .custom-input-wrap{background:#303846;border-color:#444}
+body.dark .custom-input-wrap input{color:#fff}
+body.dark .custom-prefix,body.dark .qr-note{color:#cbd5e1}
+body.dark .status-ok{color:#4ade80}body.dark .status-err{color:#f87171}
+.clock-bar{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;border:0;border-radius:18px;padding:14px;background:#f4eefe;color:inherit;font-weight:bold}
+#clockTime{font-weight:normal;letter-spacing:4px;color:#6b7280;font-variant-numeric:tabular-nums;padding-right:14px;border-right:1px solid #d6d3e0}
+.clock-bar svg{width:22px;height:22px;vertical-align:middle;margin-right:8px}
+#clockDate{margin:8px 0 0;padding:14px;border-radius:16px;background:#fff;border:1px solid #e5e1f0;text-align:center}
+body.dark .clock-bar,body.dark #clockDate{background:#202631;border-color:#444}
+body.dark #clockTime{color:#cbd5e1}
+#chatFab{position:fixed;right:18px;bottom:90px;width:62px;height:62px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#111;box-shadow:0 6px 18px #0003;z-index:5;display:grid;place-items:center}
+#chatFab svg{width:28px;height:28px}
+#chatBadge{position:absolute;top:-4px;right:-4px;background:#d62839;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;font-size:13px;font-weight:bold}
+#chatPanel{position:fixed;inset:0;z-index:9;background:#fff;color:#171717;display:flex;flex-direction:column}
+.chat-head,.chat-tabs,#chatForm{display:flex;align-items:center;gap:10px;padding:12px}
+.chat-head button{border:0;background:none;color:inherit;font-size:28px}
+.chat-tabs{padding:0;border-bottom:1px solid #ddd}
+.chat-tabs button{flex:1;border:0;background:none;color:#777;padding:12px;font-weight:bold;border-bottom:3px solid transparent}
+.chat-tabs button.active{color:inherit;border-color:currentColor}
+#chatList{flex:1;overflow-y:auto;padding:12px}
+.msg{width:fit-content;max-width:82%;background:#f0f0f2;border-radius:18px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.mine{margin-left:auto;background:#dbeafe}
+.msg b,.msg small{display:block}.msg small{text-align:right;color:#777;margin-top:4px}
+#chatInput{flex:1;min-width:0;padding:13px 16px;border-radius:30px;border:1px solid #ccc}
+body.dark #chatPanel,body.dark #chatFab{background:#202631;color:#fff}
+body.dark .msg{background:#303846}body.dark .msg.mine{background:#1e3a5f}
+body.dark #chatInput{background:#303846;color:#fff;border-color:#475569}
+.row{display:flex;gap:8px;align-items:flex-start}.row.mine{flex-direction:row-reverse}.row .msg{margin-left:0;margin-right:0}
+.ava{width:38px;height:38px;border-radius:50%;border:0;background:#5b34a8;color:#fff;font-weight:bold;flex:none;margin-top:8px;background-size:cover;background-position:center}
+.msg img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:6px 0}
+#emojiBar{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px}
+#emojiBar button,.tool{border:0;background:none;font-size:24px;padding:4px}
+#chatForm{gap:4px}
+#profileModal{position:fixed;inset:0;z-index:11;background:#0008;display:flex;align-items:flex-end}
+#profileModal>div{width:100%;background:#fff;color:#171717;border-radius:24px 24px 0 0;overflow:hidden;text-align:center;padding-bottom:16px}
+#pmCover{height:150px;background:linear-gradient(120deg,#1685ed,#111);background-size:cover;background-position:center}
+#pmPhoto{width:96px;height:96px;margin:-48px auto 0;display:block;border:4px solid #fff;font-size:34px}
+body.dark #profileModal>div{background:#202631;color:#fff}
+#friendBox{padding:12px 12px 0}#friendBox div{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#friendSearch{flex:1;min-width:0;padding:13px;border-radius:14px;border:1px solid #ccc}
+#copyId{border:1px solid #ccc;background:none;color:inherit;border-radius:20px;padding:6px 14px}
+body.dark #friendSearch{background:#303846;color:#fff;border-color:#475569}
+#netStatus{margin-left:auto;color:#15803d;background:#e8f9ee;border:1px solid #a7e8bd;border-radius:20px;padding:6px 14px;font-size:14px}
+#netStatus::before{content:"● "}
+#netStatus.off{color:#666;background:#eee;border-color:#ccc}
+.del{display:block;margin-left:auto;border:0;background:none;color:#dc2626;font-size:12px;padding:4px 0}
+body.dark .del{color:#f87171}
+.msg{cursor:pointer}.quote{display:block;border-left:4px solid #1685ed;background:#0000000f;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:13px}
+#msgMenu{position:fixed;inset:0;z-index:12;background:#0006;display:flex;align-items:center;justify-content:center}
+#msgItems{background:#fff;color:#171717;border-radius:18px;width:240px;padding:8px 0}
+#msgItems button{display:block;width:100%;border:0;background:none;color:inherit;text-align:left;padding:14px 22px;font-size:17px}
+#modeBar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid #ddd;font-size:13px}
+body.dark #msgItems{background:#303846;color:#fff}
+.gone{display:block;font-style:italic;color:#888}
+.msg.mine.deleted,body.dark .msg.mine.deleted{background:#2492ff;color:#fff}
+.msg.mine.deleted .gone,.msg.mine.deleted small{color:#fff}
+.note{background:#f1f3f7;border-radius:14px;padding:14px;margin:8px 16px;text-align:left}
+body.dark .note{background:#303846}
+#chatFab{position:fixed;right:18px;bottom:90px;width:62px;height:62px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#111;box-shadow:0 6px 18px #0003;z-index:5;display:grid;place-items:center}
+#chatFab svg{width:28px;height:28px}
+#chatBadge{position:absolute;top:-4px;right:-4px;background:#d62839;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;font-size:13px;font-weight:bold}
+#chatPanel{position:fixed;inset:0;z-index:9;background:#fff;color:#171717;display:flex;flex-direction:column}
+.chat-head,.chat-tabs,#chatForm{display:flex;align-items:center;gap:10px;padding:12px}
+.chat-head button{border:0;background:none;color:inherit;font-size:28px}
+.chat-tabs{padding:0;border-bottom:1px solid #ddd}
+.chat-tabs button{flex:1;border:0;background:none;color:#777;padding:12px;font-weight:bold;border-bottom:3px solid transparent}
+.chat-tabs button.active{color:inherit;border-color:currentColor}
+#chatList{flex:1;overflow-y:auto;padding:12px}
+.msg{width:fit-content;max-width:82%;background:#f0f0f2;border-radius:18px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.mine{margin-left:auto;background:#dbeafe}
+.msg b,.msg small{display:block}.msg small{text-align:right;color:#777;margin-top:4px}
+#chatInput{flex:1;min-width:0;padding:13px 16px;border-radius:30px;border:1px solid #ccc}
+body.dark #chatPanel,body.dark #chatFab{background:#202631;color:#fff}
+body.dark .msg{background:#303846}body.dark .msg.mine{background:#1e3a5f}
+body.dark #chatInput{background:#303846;color:#fff;border-color:#475569}
+.row{display:flex;gap:8px;align-items:flex-start}.row.mine{flex-direction:row-reverse}.row .msg{margin-left:0;margin-right:0}
+.ava{width:38px;height:38px;border-radius:50%;border:0;background:#5b34a8;color:#fff;font-weight:bold;flex:none;margin-top:8px;background-size:cover;background-position:center}
+.msg img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:6px 0}
+#emojiBar{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px}
+#emojiBar button,.tool{border:0;background:none;font-size:24px;padding:4px}
+#chatForm{gap:4px}
+#profileModal{position:fixed;inset:0;z-index:11;background:#0008;display:flex;align-items:flex-end}
+#profileModal>div{width:100%;background:#fff;color:#171717;border-radius:24px 24px 0 0;overflow:hidden;text-align:center;padding-bottom:16px}
+#pmCover{height:150px;background:linear-gradient(120deg,#1685ed,#111);background-size:cover;background-position:center}
+#pmPhoto{width:96px;height:96px;margin:-48px auto 0;display:block;border:4px solid #fff;font-size:34px}
+body.dark #profileModal>div{background:#202631;color:#fff}
+#friendBox{padding:12px 12px 0}#friendBox div{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#friendSearch{flex:1;min-width:0;padding:13px;border-radius:14px;border:1px solid #ccc}
+#copyId{border:1px solid #ccc;background:none;color:inherit;border-radius:20px;padding:6px 14px}
+body.dark #friendSearch{background:#303846;color:#fff;border-color:#475569}
+#netStatus{margin-left:auto;color:#15803d;background:#e8f9ee;border:1px solid #a7e8bd;border-radius:20px;padding:6px 14px;font-size:14px}
+#netStatus::before{content:"● "}
+#netStatus.off{color:#666;background:#eee;border-color:#ccc}
+.del{display:block;margin-left:auto;border:0;background:none;color:#dc2626;font-size:12px;padding:4px 0}
+body.dark .del{color:#f87171}
+.msg{cursor:pointer}.quote{display:block;border-left:4px solid #1685ed;background:#0000000f;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:13px}
+#msgMenu{position:fixed;inset:0;z-index:12;background:#0006;display:flex;align-items:center;justify-content:center}
+#msgItems{background:#fff;color:#171717;border-radius:18px;width:240px;padding:8px 0}
+#msgItems button{display:block;width:100%;border:0;background:none;color:inherit;text-align:left;padding:14px 22px;font-size:17px}
+#modeBar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid #ddd;font-size:13px}
+body.dark #msgItems{background:#303846;color:#fff}
+.gone{display:block;font-style:italic;color:#888}
+.msg.mine.deleted,body.dark .msg.mine.deleted{background:#2492ff;color:#fff}
+.msg.mine.deleted .gone,.msg.mine.deleted small{color:#fff}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team .card{margin:0;text-align:center}.team .ava{display:grid;place-items:center;width:80px;height:80px;margin:0 auto 10px;font-size:30px}
+.team small{display:block;margin-top:8px;color:#777}
+.support{text-align:center;border-top:4px solid #ffc83d;margin-bottom:90px}
+.support span{letter-spacing:5px;color:#777}.support b{display:block;font-size:22px;margin-top:8px}
+</style>
+</head>
+<body>
+<section id="auth" class="hidden">
+ <div class="auth" id="loginBox">
+  <h1>ZEPP STORE</h1><h2>Masuk Akun</h2>
+  <input id="loginUser" placeholder="Nama pengguna">
+  <input id="loginPass" type="password" placeholder="Kata sandi">
+  <button class="primary full" id="loginBtn">MASUK</button>
+  <p style="text-align:center">Belum punya akun?</p>
+  <button class="switch full" id="showRegister">BUAT AKUN / DAFTAR</button>
+ </div>
+ <div class="auth hidden" id="registerBox">
+  <h1>ZEPP STORE</h1><h2>Daftar Akun</h2>
+  <input id="regUser" placeholder="Buat nama pengguna">
+  <input id="regPass" type="password" placeholder="Buat kata sandi">
+  <button class="primary full" id="registerBtn">DAFTAR SEKARANG</button>
+  <p style="text-align:center">Sudah punya akun?</p>
+  <button class="switch full" id="showLogin">KEMBALI MASUK</button>
+ </div>
+</section>
+<section id="app" class="hidden">
+ <header class="topbar">
+  <button class="circle" id="countryBtn">🇮🇩</button>
+  <span class="circle" style="display:grid;place-items:center">🔋<small id="battery">--%</small></span>
+  <button class="circle" id="noticeBtn">🔔<span class="badge">2</span></button>
+  <button class="circle" id="profileTop"><img id="topAvatar" class="avatar-small" alt="Profil"></button>
+  <button class="circle" id="themeBtn">🌙</button>
+  <button class="circle" id="menuBtn" style="background:#111;color:white">☰</button>
+ </header>
+ <main>
+  <section class="page active" id="homePage">
+   <div class="hero"><h1>ZEPP STORE</h1><p>SELAMAT DATANG DI TOKO KAMI</p><p>Tempat jual beli akun game terpercaya</p></div>
+   <button type="button" class="clock-bar" id="clockBar" aria-expanded="true">
+    <span id="clockTime">00:00:00</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 19h18M7 15a5 5 0 0 1 10 0M12 4v3M4.5 8.5l2 2M19.5 8.5l-2 2"/></svg><span id="greeting"></span> <span aria-hidden="true">⌄</span></span>
+   </button>
+   <div id="clockDate"></div>
+   <h2>🔥 Produk Terbaru</h2>
+   <div class="card product"><div><b>Akun FF Sultan</b><p class="price">Rp150.000</p></div><button class="primary buy" data-name="Akun FF Sultan" data-price="150000">BELI</button></div>
+   <div class="card product"><div><b>Akun FF Elite</b><p class="price">Rp100.000</p></div><button class="primary buy" data-name="Akun FF Elite" data-price="100000">BELI</button></div>
+   <div class="card product"><div><b>Akun FF Murah</b><p class="price">Rp50.000</p></div><button class="primary buy" data-name="Akun FF Murah" data-price="50000">BELI</button></div>
+   
+   <h2>🛡️ Tim ZEPP STORE</h2>
+   <div class="team" id="teamList"></div>
+   <div class="card support"><span>DUKUNGAN</span><b>Kalian semua ❤️</b></div>
+   
+  </section>
+  <section class="page" id="giveawayPage">
+   <h2>🎁 Giveaway</h2>
+   <div class="card">
+    <h3>Klaim Kode Giveaway</h3>
+    <p>Masukkan kode promo/giveaway untuk mengaktifkan lencana centang biru pada profil akunmu.</p>
+    <label for="giveawayCode">Kode Giveaway</label>
+    <input id="giveawayCode" class="edit-input" placeholder="Masukkan kode (misal: DIMUKA-1A2B3C4D)" autocomplete="off">
+    <button type="button" class="primary full" id="claimGiveawayBtn">KLAIM KODE</button>
+    <p id="giveawayStatus" style="margin-top:12px;font-weight:bold;text-align:center"></p>
+   </div>
+  </section>
+  <section class="page" id="accountPage">
+   <h2>👤 Akun Saya</h2>
+   <div class="card" style="padding:0">
+    <div class="cover" id="coverPreview"></div>
+    <div class="profile-info">
+     <img id="profilePreview" class="profile-photo" alt="Foto profil">
+     <h2><span id="displayName">Pengguna</span><svg id="verifiedBadge" class="verified-badge hidden" viewBox="0 0 24 24" aria-label="Terverifikasi" role="img"><circle cx="12" cy="12" r="10" fill="#1685ed"/><path d="M8.5 12.3l2.3 2.3 4.8-5.1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></h2>
+     <p id="memberStatus">Member ZEPP STORE</p>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Edit Profil</h3>
+    <label for="editName">Nama pengguna</label><input id="editName" class="edit-input">
+    <label for="photoFile">Foto Profil</label><input id="photoFile" type="file" accept="image/*" class="edit-input">
+    <label for="bannerFile">Banner Profil</label><input id="bannerFile" type="file" accept="image/*" class="edit-input">
+    <button class="primary full" id="saveProfile">SIMPAN PROFIL</button>
+   </div>
+  </section>
+  <section class="page" id="donatePage">
+   <h2>💸 Donasi</h2>
+   <div class="card">
+    <h3>Pilih nominal</h3>
+    <div class="nominal-grid" id="nominalList"></div>
+    <label for="customNominal">Atau ketik sendiri</label>
+    <div class="custom-input-wrap"><span class="custom-prefix">Rp</span><input id="customNominal" type="number" min="100" step="100" value="5000" placeholder="5000"></div>
+    <div class="qr-box">
+     <div class="qr-amount" id="qrAmountText">Rp5.000</div>
+     <svg id="qrSvg" xmlns="http://www.w3.org/2000/svg" width="570" height="570" viewBox="0 0 65 65" shape-rendering="crispEdges" role="img" aria-label="Kode QRIS"><rect width="65" height="65" fill="#fff"/><path fill="#000" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM33 4h1v1h-1zM34 4h1v1h-1zM38 4h1v1h-1zM42 4h1v1h-1zM43 4h1v1h-1zM44 4h1v1h-1zM46 4h1v1h-1zM48 4h1v1h-1zM50 4h1v1h-1zM51 4h1v1h-1zM54 4h1v1h-1zM55 4h1v1h-1zM56 4h1v1h-1zM57 4h1v1h-1zM58 4h1v1h-1zM59 4h1v1h-1zM60 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM30 5h1v1h-1zM36 5h1v1h-1zM38 5h1v1h-1zM42 5h1v1h-1zM46 5h1v1h-1zM47 5h1v1h-1zM51 5h1v1h-1zM54 5h1v1h-1zM60 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM14 6h1v1h-1zM17 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM39 6h1v1h-1zM41 6h1v1h-1zM42 6h1v1h-1zM43 6h1v1h-1zM46 6h1v1h-1zM47 6h1v1h-1zM50 6h1v1h-1zM51 6h1v1h-1zM54 6h1v1h-1zM56 6h1v1h-1zM57 6h1v1h-1zM58 6h1v1h-1zM60 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM31 7h1v1h-1zM34 7h1v1h-1zM37 7h1v1h-1zM39 7h1v1h-1zM41 7h1v1h-1zM43 7h1v1h-1zM45 7h1v1h-1zM47 7h1v1h-1zM51 7h1v1h-1zM54 7h1v1h-1zM56 7h1v1h-1zM57 7h1v1h-1zM58 7h1v1h-1zM60 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM35 8h1v1h-1zM38 8h1v1h-1zM39 8h1v1h-1zM40 8h1v1h-1zM41 8h1v1h-1zM42 8h1v1h-1zM43 8h1v1h-1zM44 8h1v1h-1zM46 8h1v1h-1zM51 8h1v1h-1zM54 8h1v1h-1zM56 8h1v1h-1zM57 8h1v1h-1zM58 8h1v1h-1zM60 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM34 9h1v1h-1zM35 9h1v1h-1zM37 9h1v1h-1zM38 9h1v1h-1zM39 9h1v1h-1zM41 9h1v1h-1zM43 9h1v1h-1zM44 9h1v1h-1zM46 9h1v1h-1zM49 9h1v1h-1zM50 9h1v1h-1zM54 9h1v1h-1zM60 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM36 10h1v1h-1zM38 10h1v1h-1zM40 10h1v1h-1zM42 10h1v1h-1zM44 10h1v1h-1zM46 10h1v1h-1zM48 10h1v1h-1zM50 10h1v1h-1zM52 10h1v1h-1zM54 10h1v1h-1zM55 10h1v1h-1zM56 10h1v1h-1zM57 10h1v1h-1zM58 10h1v1h-1zM59 10h1v1h-1zM60 10h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM30 11h1v1h-1zM34 11h1v1h-1zM35 11h1v1h-1zM36 11h1v1h-1zM37 11h1v1h-1zM39 11h1v1h-1zM44 11h1v1h-1zM45 11h1v1h-1zM48 11h1v1h-1zM49 11h1v1h-1zM52 11h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM35 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM39 12h1v1h-1zM40 12h1v1h-1zM44 12h1v1h-1zM46 12h1v1h-1zM48 12h1v1h-1zM50 12h1v1h-1zM51 12h1v1h-1zM56 12h1v1h-1zM59 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM37 13h1v1h-1zM40 13h1v1h-1zM41 13h1v1h-1zM43 13h1v1h-1zM45 13h1v1h-1zM48 13h1v1h-1zM49 13h1v1h-1zM51 13h1v1h-1zM53 13h1v1h-1zM57 13h1v1h-1zM58 13h1v1h-1zM60 13h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM34 14h1v1h-1zM36 14h1v1h-1zM37 14h1v1h-1zM39 14h1v1h-1zM40 14h1v1h-1zM41 14h1v1h-1zM43 14h1v1h-1zM44 14h1v1h-1zM45 14h1v1h-1zM47 14h1v1h-1zM48 14h1v1h-1zM49 14h1v1h-1zM51 14h1v1h-1zM53 14h1v1h-1zM57 14h1v1h-1zM58 14h1v1h-1zM60 14h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM32 15h1v1h-1zM36 15h1v1h-1zM38 15h1v1h-1zM40 15h1v1h-1zM41 15h1v1h-1zM44 15h1v1h-1zM48 15h1v1h-1zM49 15h1v1h-1zM51 15h1v1h-1zM55 15h1v1h-1zM56 15h1v1h-1zM59 15h1v1h-1zM5 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM36 16h1v1h-1zM37 16h1v1h-1zM40 16h1v1h-1zM41 16h1v1h-1zM42 16h1v1h-1zM44 16h1v1h-1zM48 16h1v1h-1zM49 16h1v1h-1zM51 16h1v1h-1zM52 16h1v1h-1zM56 16h1v1h-1zM58 16h1v1h-1zM60 16h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM29 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM33 17h1v1h-1zM35 17h1v1h-1zM37 17h1v1h-1zM39 17h1v1h-1zM40 17h1v1h-1zM41 17h1v1h-1zM43 17h1v1h-1zM45 17h1v1h-1zM47 17h1v1h-1zM49 17h1v1h-1zM53 17h1v1h-1zM56 17h1v1h-1zM60 17h1v1h-1zM4 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM36 18h1v1h-1zM40 18h1v1h-1zM41 18h1v1h-1zM45 18h1v1h-1zM49 18h1v1h-1zM51 18h1v1h-1zM52 18h1v1h-1zM53 18h1v1h-1zM55 18h1v1h-1zM58 18h1v1h-1zM60 18h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM36 19h1v1h-1zM37 19h1v1h-1zM40 19h1v1h-1zM41 19h1v1h-1zM44 19h1v1h-1zM48 19h1v1h-1zM49 19h1v1h-1zM51 19h1v1h-1zM52 19h1v1h-1zM53 19h1v1h-1zM56 19h1v1h-1zM57 19h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM34 20h1v1h-1zM36 20h1v1h-1zM37 20h1v1h-1zM39 20h1v1h-1zM40 20h1v1h-1zM44 20h1v1h-1zM48 20h1v1h-1zM49 20h1v1h-1zM51 20h1v1h-1zM54 20h1v1h-1zM56 20h1v1h-1zM57 20h1v1h-1zM59 20h1v1h-1zM60 20h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM29 21h1v1h-1zM31 21h1v1h-1zM33 21h1v1h-1zM35 21h1v1h-1zM37 21h1v1h-1zM39 21h1v1h-1zM41 21h1v1h-1zM45 21h1v1h-1zM48 21h1v1h-1zM49 21h1v1h-1zM51 21h1v1h-1zM53 21h1v1h-1zM56 21h1v1h-1zM57 21h1v1h-1zM59 21h1v1h-1zM60 21h1v1h-1zM4 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM23 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM36 22h1v1h-1zM37 22h1v1h-1zM40 22h1v1h-1zM41 22h1v1h-1zM44 22h1v1h-1zM45 22h1v1h-1zM47 22h1v1h-1zM48 22h1v1h-1zM51 22h1v1h-1zM52 22h1v1h-1zM53 22h1v1h-1zM56 22h1v1h-1zM58 22h1v1h-1zM60 22h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM35 23h1v1h-1zM36 23h1v1h-1zM37 23h1v1h-1zM40 23h1v1h-1zM41 23h1v1h-1zM44 23h1v1h-1zM45 23h1v1h-1zM48 23h1v1h-1zM49 23h1v1h-1zM51 23h1v1h-1zM53 23h1v1h-1zM54 23h1v1h-1zM56 23h1v1h-1zM59 23h1v1h-1zM60 23h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM25 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM32 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM36 24h1v1h-1zM40 24h1v1h-1zM41 24h1v1h-1zM42 24h1v1h-1zM44 24h1v1h-1zM48 24h1v1h-1zM49 24h1v1h-1zM51 24h1v1h-1zM54 24h1v1h-1zM56 24h1v1h-1zM58 24h1v1h-1zM59 24h1v1h-1zM60 24h1v1h-1zM6 25h1v1h-1zM11 25h1v1h-1zM15 25h1v1h-1zM17 25h1v1h-1zM18 25h1v1h-1zM22 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM29 25h1v1h-1zM32 25h1v1h-1zM33 25h1v1h-1zM36 25h1v1h-1zM37 25h1v1h-1zM39 25h1v1h-1zM41 25h1v1h-1zM43 25h1v1h-1zM44 25h1v1h-1zM45 25h1v1h-1zM47 25h1v1h-1zM49 25h1v1h-1zM51 25h1v1h-1zM53 25h1v1h-1zM55 25h1v1h-1zM56 25h1v1h-1zM57 25h1v1h-1zM60 25h1v1h-1zM4 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM33 26h1v1h-1zM37 26h1v1h-1zM39 26h1v1h-1zM40 26h1v1h-1zM41 26h1v1h-1zM43 26h1v1h-1zM44 26h1v1h-1zM45 26h1v1h-1zM49 26h1v1h-1zM51 26h1v1h-1zM52 26h1v1h-1zM53 26h1v1h-1zM56 26h1v1h-1zM58 26h1v1h-1zM60 26h1v1h-1zM4 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM13 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM24 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM32 27h1v1h-1zM36 27h1v1h-1zM37 27h1v1h-1zM40 27h1v1h-1zM41 27h1v1h-1zM44 27h1v1h-1zM45 27h1v1h-1zM48 27h1v1h-1zM49 27h1v1h-1zM51 27h1v1h-1zM54 27h1v1h-1zM56 27h1v1h-1zM57 27h1v1h-1zM59 27h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM36 28h1v1h-1zM38 28h1v1h-1zM40 28h1v1h-1zM41 28h1v1h-1zM44 28h1v1h-1zM48 28h1v1h-1zM49 28h1v1h-1zM50 28h1v1h-1zM52 28h1v1h-1zM56 28h1v1h-1zM57 28h1v1h-1zM60 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM35 29h1v1h-1zM39 29h1v1h-1zM40 29h1v1h-1zM45 29h1v1h-1zM47 29h1v1h-1zM48 29h1v1h-1zM57 29h1v1h-1zM58 29h1v1h-1zM59 29h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM33 30h1v1h-1zM34 30h1v1h-1zM36 30h1v1h-1zM37 30h1v1h-1zM38 30h1v1h-1zM39 30h1v1h-1zM40 30h1v1h-1zM42 30h1v1h-1zM43 30h1v1h-1zM44 30h1v1h-1zM45 30h1v1h-1zM48 30h1v1h-1zM50 30h1v1h-1zM52 30h1v1h-1zM53 30h1v1h-1zM54 30h1v1h-1zM55 30h1v1h-1zM56 30h1v1h-1zM57 30h1v1h-1zM58 30h1v1h-1zM59 30h1v1h-1zM60 30h1v1h-1zM5 31h1v1h-1zM8 31h1v1h-1zM12 31h1v1h-1zM16 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM34 31h1v1h-1zM36 31h1v1h-1zM39 31h1v1h-1zM41 31h1v1h-1zM43 31h1v1h-1zM45 31h1v1h-1zM47 31h1v1h-1zM49 31h1v1h-1zM52 31h1v1h-1zM56 31h1v1h-1zM57 31h1v1h-1zM59 31h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM27 32h1v1h-1zM30 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM37 32h1v1h-1zM39 32h1v1h-1zM40 32h1v1h-1zM43 32h1v1h-1zM44 32h1v1h-1zM47 32h1v1h-1zM48 32h1v1h-1zM51 32h1v1h-1zM52 32h1v1h-1zM54 32h1v1h-1zM56 32h1v1h-1zM57 32h1v1h-1zM59 32h1v1h-1zM60 32h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM14 33h1v1h-1zM20 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM26 33h1v1h-1zM27 33h1v1h-1zM30 33h1v1h-1zM34 33h1v1h-1zM37 33h1v1h-1zM39 33h1v1h-1zM40 33h1v1h-1zM41 33h1v1h-1zM47 33h1v1h-1zM48 33h1v1h-1zM49 33h1v1h-1zM51 33h1v1h-1zM52 33h1v1h-1zM56 33h1v1h-1zM60 33h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM9 34h1v1h-1zM10 34h1v1h-1zM11 34h1v1h-1zM12 34h1v1h-1zM15 34h1v1h-1zM17 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM27 34h1v1h-1zM28 34h1v1h-1zM30 34h1v1h-1zM31 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM35 34h1v1h-1zM36 34h1v1h-1zM37 34h1v1h-1zM39 34h1v1h-1zM41 34h1v1h-1zM46 34h1v1h-1zM47 34h1v1h-1zM49 34h1v1h-1zM51 34h1v1h-1zM52 34h1v1h-1zM53 34h1v1h-1zM54 34h1v1h-1zM55 34h1v1h-1zM56 34h1v1h-1zM58 34h1v1h-1zM60 34h1v1h-1zM4 35h1v1h-1zM5 35h1v1h-1zM6 35h1v1h-1zM8 35h1v1h-1zM11 35h1v1h-1zM12 35h1v1h-1zM13 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM17 35h1v1h-1zM18 35h1v1h-1zM20 35h1v1h-1zM21 35h1v1h-1zM26 35h1v1h-1zM27 35h1v1h-1zM28 35h1v1h-1zM29 35h1v1h-1zM30 35h1v1h-1zM31 35h1v1h-1zM32 35h1v1h-1zM36 35h1v1h-1zM38 35h1v1h-1zM40 35h1v1h-1zM41 35h1v1h-1zM44 35h1v1h-1zM45 35h1v1h-1zM48 35h1v1h-1zM57 35h1v1h-1zM59 35h1v1h-1zM5 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM9 36h1v1h-1zM10 36h1v1h-1zM11 36h1v1h-1zM12 36h1v1h-1zM15 36h1v1h-1zM17 36h1v1h-1zM19 36h1v1h-1zM20 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM31 36h1v1h-1zM33 36h1v1h-1zM34 36h1v1h-1zM36 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM40 36h1v1h-1zM42 36h1v1h-1zM44 36h1v1h-1zM45 36h1v1h-1zM46 36h1v1h-1zM48 36h1v1h-1zM52 36h1v1h-1zM53 36h1v1h-1zM54 36h1v1h-1zM55 36h1v1h-1zM60 36h1v1h-1zM4 37h1v1h-1zM5 37h1v1h-1zM11 37h1v1h-1zM12 37h1v1h-1zM16 37h1v1h-1zM17 37h1v1h-1zM19 37h1v1h-1zM20 37h1v1h-1zM21 37h1v1h-1zM22 37h1v1h-1zM23 37h1v1h-1zM24 37h1v1h-1zM25 37h1v1h-1zM26 37h1v1h-1zM29 37h1v1h-1zM30 37h1v1h-1zM31 37h1v1h-1zM35 37h1v1h-1zM39 37h1v1h-1zM40 37h1v1h-1zM41 37h1v1h-1zM44 37h1v1h-1zM45 37h1v1h-1zM49 37h1v1h-1zM51 37h1v1h-1zM55 37h1v1h-1zM57 37h1v1h-1zM58 37h1v1h-1zM5 38h1v1h-1zM8 38h1v1h-1zM10 38h1v1h-1zM12 38h1v1h-1zM14 38h1v1h-1zM21 38h1v1h-1zM22 38h1v1h-1zM24 38h1v1h-1zM26 38h1v1h-1zM27 38h1v1h-1zM28 38h1v1h-1zM29 38h1v1h-1zM31 38h1v1h-1zM33 38h1v1h-1zM34 38h1v1h-1zM38 38h1v1h-1zM39 38h1v1h-1zM40 38h1v1h-1zM41 38h1v1h-1zM43 38h1v1h-1zM44 38h1v1h-1zM45 38h1v1h-1zM47 38h1v1h-1zM48 38h1v1h-1zM49 38h1v1h-1zM52 38h1v1h-1zM54 38h1v1h-1zM55 38h1v1h-1zM56 38h1v1h-1zM58 38h1v1h-1zM59 38h1v1h-1zM5 39h1v1h-1zM6 39h1v1h-1zM7 39h1v1h-1zM9 39h1v1h-1zM11 39h1v1h-1zM13 39h1v1h-1zM15 39h1v1h-1zM22 39h1v1h-1zM25 39h1v1h-1zM26 39h1v1h-1zM27 39h1v1h-1zM29 39h1v1h-1zM33 39h1v1h-1zM36 39h1v1h-1zM37 39h1v1h-1zM38 39h1v1h-1zM40 39h1v1h-1zM44 39h1v1h-1zM45 39h1v1h-1zM50 39h1v1h-1zM51 39h1v1h-1zM52 39h1v1h-1zM54 39h1v1h-1zM55 39h1v1h-1zM56 39h1v1h-1zM57 39h1v1h-1zM59 39h1v1h-1zM5 40h1v1h-1zM6 40h1v1h-1zM7 40h1v1h-1zM10 40h1v1h-1zM11 40h1v1h-1zM14 40h1v1h-1zM16 40h1v1h-1zM22 40h1v1h-1zM23 40h1v1h-1zM24 40h1v1h-1zM25 40h1v1h-1zM30 40h1v1h-1zM31 40h1v1h-1zM33 40h1v1h-1zM34 40h1v1h-1zM36 40h1v1h-1zM38 40h1v1h-1zM39 40h1v1h-1zM40 40h1v1h-1zM41 40h1v1h-1zM42 40h1v1h-1zM44 40h1v1h-1zM45 40h1v1h-1zM46 40h1v1h-1zM47 40h1v1h-1zM48 40h1v1h-1zM52 40h1v1h-1zM54 40h1v1h-1zM56 40h1v1h-1zM57 40h1v1h-1zM60 40h1v1h-1zM5 41h1v1h-1zM8 41h1v1h-1zM9 41h1v1h-1zM12 41h1v1h-1zM14 41h1v1h-1zM15 41h1v1h-1zM20 41h1v1h-1zM25 41h1v1h-1zM29 41h1v1h-1zM31 41h1v1h-1zM33 41h1v1h-1zM36 41h1v1h-1zM37 41h1v1h-1zM43 41h1v1h-1zM45 41h1v1h-1zM48 41h1v1h-1zM53 41h1v1h-1zM57 41h1v1h-1zM58 41h1v1h-1zM59 41h1v1h-1zM60 41h1v1h-1zM4 42h1v1h-1zM5 42h1v1h-1zM6 42h1v1h-1zM7 42h1v1h-1zM8 42h1v1h-1zM10 42h1v1h-1zM11 42h1v1h-1zM12 42h1v1h-1zM14 42h1v1h-1zM15 42h1v1h-1zM20 42h1v1h-1zM21 42h1v1h-1zM22 42h1v1h-1zM24 42h1v1h-1zM28 42h1v1h-1zM29 42h1v1h-1zM30 42h1v1h-1zM31 42h1v1h-1zM32 42h1v1h-1zM34 42h1v1h-1zM36 42h1v1h-1zM37 42h1v1h-1zM39 42h1v1h-1zM40 42h1v1h-1zM41 42h1v1h-1zM42 42h1v1h-1zM44 42h1v1h-1zM45 42h1v1h-1zM47 42h1v1h-1zM48 42h1v1h-1zM49 42h1v1h-1zM50 42h1v1h-1zM54 42h1v1h-1zM55 42h1v1h-1zM57 42h1v1h-1zM60 42h1v1h-1zM4 43h1v1h-1zM6 43h1v1h-1zM7 43h1v1h-1zM9 43h1v1h-1zM11 43h1v1h-1zM12 43h1v1h-1zM13 43h1v1h-1zM14 43h1v1h-1zM18 43h1v1h-1zM19 43h1v1h-1zM21 43h1v1h-1zM24 43h1v1h-1zM29 43h1v1h-1zM30 43h1v1h-1zM31 43h1v1h-1zM34 43h1v1h-1zM35 43h1v1h-1zM40 43h1v1h-1zM44 43h1v1h-1zM45 43h1v1h-1zM48 43h1v1h-1zM54 43h1v1h-1zM55 43h1v1h-1zM59 43h1v1h-1zM4 44h1v1h-1zM5 44h1v1h-1zM6 44h1v1h-1zM7 44h1v1h-1zM9 44h1v1h-1zM10 44h1v1h-1zM11 44h1v1h-1zM13 44h1v1h-1zM14 44h1v1h-1zM16 44h1v1h-1zM17 44h1v1h-1zM20 44h1v1h-1zM21 44h1v1h-1zM23 44h1v1h-1zM25 44h1v1h-1zM26 44h1v1h-1zM28 44h1v1h-1zM30 44h1v1h-1zM32 44h1v1h-1zM33 44h1v1h-1zM35 44h1v1h-1zM36 44h1v1h-1zM37 44h1v1h-1zM38 44h1v1h-1zM40 44h1v1h-1zM42 44h1v1h-1zM44 44h1v1h-1zM45 44h1v1h-1zM46 44h1v1h-1zM48 44h1v1h-1zM52 44h1v1h-1zM54 44h1v1h-1zM55 44h1v1h-1zM57 44h1v1h-1zM60 44h1v1h-1zM4 45h1v1h-1zM5 45h1v1h-1zM7 45h1v1h-1zM11 45h1v1h-1zM12 45h1v1h-1zM13 45h1v1h-1zM15 45h1v1h-1zM17 45h1v1h-1zM18 45h1v1h-1zM23 45h1v1h-1zM24 45h1v1h-1zM25 45h1v1h-1zM29 45h1v1h-1zM30 45h1v1h-1zM33 45h1v1h-1zM37 45h1v1h-1zM41 45h1v1h-1zM45 45h1v1h-1zM48 45h1v1h-1zM49 45h1v1h-1zM55 45h1v1h-1zM57 45h1v1h-1zM60 45h1v1h-1zM4 46h1v1h-1zM7 46h1v1h-1zM10 46h1v1h-1zM11 46h1v1h-1zM12 46h1v1h-1zM13 46h1v1h-1zM14 46h1v1h-1zM15 46h1v1h-1zM16 46h1v1h-1zM17 46h1v1h-1zM18 46h1v1h-1zM19 46h1v1h-1zM20 46h1v1h-1zM21 46h1v1h-1zM22 46h1v1h-1zM23 46h1v1h-1zM27 46h1v1h-1zM28 46h1v1h-1zM29 46h1v1h-1zM30 46h1v1h-1zM32 46h1v1h-1zM34 46h1v1h-1zM35 46h1v1h-1zM36 46h1v1h-1zM37 46h1v1h-1zM39 46h1v1h-1zM40 46h1v1h-1zM41 46h1v1h-1zM43 46h1v1h-1zM44 46h1v1h-1zM45 46h1v1h-1zM48 46h1v1h-1zM49 46h1v1h-1zM54 46h1v1h-1zM56 46h1v1h-1zM58 46h1v1h-1zM60 46h1v1h-1zM4 47h1v1h-1zM6 47h1v1h-1zM9 47h1v1h-1zM11 47h1v1h-1zM18 47h1v1h-1zM19 47h1v1h-1zM23 47h1v1h-1zM24 47h1v1h-1zM25 47h1v1h-1zM28 47h1v1h-1zM29 47h1v1h-1zM30 47h1v1h-1zM31 47h1v1h-1zM33 47h1v1h-1zM34 47h1v1h-1zM36 47h1v1h-1zM37 47h1v1h-1zM40 47h1v1h-1zM42 47h1v1h-1zM44 47h1v1h-1zM45 47h1v1h-1zM48 47h1v1h-1zM50 47h1v1h-1zM54 47h1v1h-1zM57 47h1v1h-1zM59 47h1v1h-1zM60 47h1v1h-1zM4 48h1v1h-1zM7 48h1v1h-1zM9 48h1v1h-1zM10 48h1v1h-1zM13 48h1v1h-1zM16 48h1v1h-1zM19 48h1v1h-1zM23 48h1v1h-1zM25 48h1v1h-1zM27 48h1v1h-1zM31 48h1v1h-1zM34 48h1v1h-1zM36 48h1v1h-1zM37 48h1v1h-1zM40 48h1v1h-1zM41 48h1v1h-1zM44 48h1v1h-1zM45 48h1v1h-1zM46 48h1v1h-1zM48 48h1v1h-1zM50 48h1v1h-1zM52 48h1v1h-1zM53 48h1v1h-1zM54 48h1v1h-1zM55 48h1v1h-1zM57 48h1v1h-1zM60 48h1v1h-1zM4 49h1v1h-1zM7 49h1v1h-1zM8 49h1v1h-1zM11 49h1v1h-1zM12 49h1v1h-1zM13 49h1v1h-1zM14 49h1v1h-1zM16 49h1v1h-1zM17 49h1v1h-1zM18 49h1v1h-1zM23 49h1v1h-1zM24 49h1v1h-1zM27 49h1v1h-1zM29 49h1v1h-1zM31 49h1v1h-1zM33 49h1v1h-1zM36 49h1v1h-1zM40 49h1v1h-1zM43 49h1v1h-1zM45 49h1v1h-1zM51 49h1v1h-1zM53 49h1v1h-1zM54 49h1v1h-1zM55 49h1v1h-1zM57 49h1v1h-1zM60 49h1v1h-1zM4 50h1v1h-1zM6 50h1v1h-1zM9 50h1v1h-1zM10 50h1v1h-1zM12 50h1v1h-1zM16 50h1v1h-1zM17 50h1v1h-1zM19 50h1v1h-1zM21 50h1v1h-1zM24 50h1v1h-1zM28 50h1v1h-1zM29 50h1v1h-1zM30 50h1v1h-1zM32 50h1v1h-1zM34 50h1v1h-1zM35 50h1v1h-1zM36 50h1v1h-1zM37 50h1v1h-1zM40 50h1v1h-1zM42 50h1v1h-1zM43 50h1v1h-1zM44 50h1v1h-1zM45 50h1v1h-1zM48 50h1v1h-1zM50 50h1v1h-1zM54 50h1v1h-1zM56 50h1v1h-1zM57 50h1v1h-1zM58 50h1v1h-1zM60 50h1v1h-1zM4 51h1v1h-1zM5 51h1v1h-1zM6 51h1v1h-1zM7 51h1v1h-1zM8 51h1v1h-1zM12 51h1v1h-1zM13 51h1v1h-1zM15 51h1v1h-1zM16 51h1v1h-1zM20 51h1v1h-1zM22 51h1v1h-1zM23 51h1v1h-1zM24 51h1v1h-1zM25 51h1v1h-1zM26 51h1v1h-1zM29 51h1v1h-1zM30 51h1v1h-1zM31 51h1v1h-1zM34 51h1v1h-1zM36 51h1v1h-1zM37 51h1v1h-1zM39 51h1v1h-1zM40 51h1v1h-1zM41 51h1v1h-1zM43 51h1v1h-1zM45 51h1v1h-1zM46 51h1v1h-1zM47 51h1v1h-1zM49 51h1v1h-1zM54 51h1v1h-1zM55 51h1v1h-1zM57 51h1v1h-1zM10 52h1v1h-1zM11 52h1v1h-1zM12 52h1v1h-1zM15 52h1v1h-1zM19 52h1v1h-1zM22 52h1v1h-1zM23 52h1v1h-1zM24 52h1v1h-1zM27 52h1v1h-1zM29 52h1v1h-1zM30 52h1v1h-1zM31 52h1v1h-1zM32 52h1v1h-1zM33 52h1v1h-1zM34 52h1v1h-1zM35 52h1v1h-1zM36 52h1v1h-1zM38 52h1v1h-1zM40 52h1v1h-1zM41 52h1v1h-1zM42 52h1v1h-1zM43 52h1v1h-1zM44 52h1v1h-1zM45 52h1v1h-1zM46 52h1v1h-1zM47 52h1v1h-1zM48 52h1v1h-1zM49 52h1v1h-1zM50 52h1v1h-1zM52 52h1v1h-1zM53 52h1v1h-1zM54 52h1v1h-1zM55 52h1v1h-1zM56 52h1v1h-1zM57 52h1v1h-1zM60 52h1v1h-1zM12 53h1v1h-1zM13 53h1v1h-1zM14 53h1v1h-1zM15 53h1v1h-1zM17 53h1v1h-1zM20 53h1v1h-1zM21 53h1v1h-1zM22 53h1v1h-1zM23 53h1v1h-1zM24 53h1v1h-1zM25 53h1v1h-1zM27 53h1v1h-1zM29 53h1v1h-1zM30 53h1v1h-1zM34 53h1v1h-1zM35 53h1v1h-1zM37 53h1v1h-1zM41 53h1v1h-1zM49 53h1v1h-1zM51 53h1v1h-1zM52 53h1v1h-1zM56 53h1v1h-1zM58 53h1v1h-1zM60 53h1v1h-1zM4 54h1v1h-1zM5 54h1v1h-1zM6 54h1v1h-1zM7 54h1v1h-1zM8 54h1v1h-1zM9 54h1v1h-1zM10 54h1v1h-1zM13 54h1v1h-1zM14 54h1v1h-1zM15 54h1v1h-1zM16 54h1v1h-1zM17 54h1v1h-1zM18 54h1v1h-1zM22 54h1v1h-1zM23 54h1v1h-1zM24 54h1v1h-1zM25 54h1v1h-1zM26 54h1v1h-1zM28 54h1v1h-1zM29 54h1v1h-1zM30 54h1v1h-1zM32 54h1v1h-1zM34 54h1v1h-1zM35 54h1v1h-1zM36 54h1v1h-1zM37 54h1v1h-1zM39 54h1v1h-1zM41 54h1v1h-1zM43 54h1v1h-1zM44 54h1v1h-1zM46 54h1v1h-1zM48 54h1v1h-1zM49 54h1v1h-1zM52 54h1v1h-1zM54 54h1v1h-1zM56 54h1v1h-1zM60 54h1v1h-1zM4 55h1v1h-1zM10 55h1v1h-1zM13 55h1v1h-1zM15 55h1v1h-1zM16 55h1v1h-1zM18 55h1v1h-1zM20 55h1v1h-1zM21 55h1v1h-1zM27 55h1v1h-1zM28 55h1v1h-1zM29 55h1v1h-1zM30 55h1v1h-1zM34 55h1v1h-1zM36 55h1v1h-1zM37 55h1v1h-1zM38 55h1v1h-1zM40 55h1v1h-1zM41 55h1v1h-1zM43 55h1v1h-1zM45 55h1v1h-1zM48 55h1v1h-1zM49 55h1v1h-1zM51 55h1v1h-1zM52 55h1v1h-1zM56 55h1v1h-1zM59 55h1v1h-1zM60 55h1v1h-1zM4 56h1v1h-1zM6 56h1v1h-1zM7 56h1v1h-1zM8 56h1v1h-1zM10 56h1v1h-1zM12 56h1v1h-1zM13 56h1v1h-1zM14 56h1v1h-1zM16 56h1v1h-1zM17 56h1v1h-1zM20 56h1v1h-1zM21 56h1v1h-1zM22 56h1v1h-1zM23 56h1v1h-1zM24 56h1v1h-1zM25 56h1v1h-1zM27 56h1v1h-1zM29 56h1v1h-1zM30 56h1v1h-1zM31 56h1v1h-1zM32 56h1v1h-1zM33 56h1v1h-1zM34 56h1v1h-1zM36 56h1v1h-1zM40 56h1v1h-1zM43 56h1v1h-1zM44 56h1v1h-1zM46 56h1v1h-1zM48 56h1v1h-1zM49 56h1v1h-1zM50 56h1v1h-1zM52 56h1v1h-1zM53 56h1v1h-1zM54 56h1v1h-1zM55 56h1v1h-1zM56 56h1v1h-1zM58 56h1v1h-1zM59 56h1v1h-1zM60 56h1v1h-1zM4 57h1v1h-1zM6 57h1v1h-1zM7 57h1v1h-1zM8 57h1v1h-1zM10 57h1v1h-1zM16 57h1v1h-1zM18 57h1v1h-1zM19 57h1v1h-1zM20 57h1v1h-1zM21 57h1v1h-1zM23 57h1v1h-1zM25 57h1v1h-1zM27 57h1v1h-1zM29 57h1v1h-1zM31 57h1v1h-1zM35 57h1v1h-1zM41 57h1v1h-1zM43 57h1v1h-1zM45 57h1v1h-1zM47 57h1v1h-1zM49 57h1v1h-1zM52 57h1v1h-1zM53 57h1v1h-1zM55 57h1v1h-1zM56 57h1v1h-1zM57 57h1v1h-1zM58 57h1v1h-1zM59 57h1v1h-1zM4 58h1v1h-1zM6 58h1v1h-1zM7 58h1v1h-1zM8 58h1v1h-1zM10 58h1v1h-1zM12 58h1v1h-1zM13 58h1v1h-1zM14 58h1v1h-1zM16 58h1v1h-1zM17 58h1v1h-1zM18 58h1v1h-1zM19 58h1v1h-1zM20 58h1v1h-1zM22 58h1v1h-1zM23 58h1v1h-1zM25 58h1v1h-1zM28 58h1v1h-1zM31 58h1v1h-1zM32 58h1v1h-1zM33 58h1v1h-1zM36 58h1v1h-1zM38 58h1v1h-1zM39 58h1v1h-1zM40 58h1v1h-1zM41 58h1v1h-1zM44 58h1v1h-1zM45 58h1v1h-1zM48 58h1v1h-1zM49 58h1v1h-1zM52 58h1v1h-1zM53 58h1v1h-1zM54 58h1v1h-1zM55 58h1v1h-1zM56 58h1v1h-1zM57 58h1v1h-1zM58 58h1v1h-1zM60 58h1v1h-1zM4 59h1v1h-1zM10 59h1v1h-1zM13 59h1v1h-1zM15 59h1v1h-1zM19 59h1v1h-1zM20 59h1v1h-1zM22 59h1v1h-1zM23 59h1v1h-1zM25 59h1v1h-1zM36 59h1v1h-1zM37 59h1v1h-1zM39 59h1v1h-1zM40 59h1v1h-1zM41 59h1v1h-1zM42 59h1v1h-1zM44 59h1v1h-1zM45 59h1v1h-1zM52 59h1v1h-1zM55 59h1v1h-1zM56 59h1v1h-1zM57 59h1v1h-1zM59 59h1v1h-1zM4 60h1v1h-1zM5 60h1v1h-1zM6 60h1v1h-1zM7 60h1v1h-1zM8 60h1v1h-1zM9 60h1v1h-1zM10 60h1v1h-1zM12 60h1v1h-1zM13 60h1v1h-1zM15 60h1v1h-1zM16 60h1v1h-1zM17 60h1v1h-1zM19 60h1v1h-1zM21 60h1v1h-1zM23 60h1v1h-1zM24 60h1v1h-1zM25 60h1v1h-1zM27 60h1v1h-1zM29 60h1v1h-1zM30 60h1v1h-1zM31 60h1v1h-1zM33 60h1v1h-1zM34 60h1v1h-1zM36 60h1v1h-1zM38 60h1v1h-1zM39 60h1v1h-1zM40 60h1v1h-1zM44 60h1v1h-1zM46 60h1v1h-1zM47 60h1v1h-1zM48 60h1v1h-1zM49 60h1v1h-1zM52 60h1v1h-1zM53 60h1v1h-1zM54 60h1v1h-1zM56 60h1v1h-1zM57 60h1v1h-1zM59 60h1v1h-1zM60 60h1v1h-1z"/></svg>
+     <button type="button" class="primary full" id="saveQrBtn">Simpan gambar QR</button>
+     <p class="qr-note">Scan pakai DANA, GoPay, OVO, ShopeePay, atau m-banking. Penerima: Zepp Sture, Digital &amp; Kreatif. Ketik nominal donasi sendiri di aplikasi pembayaran.</p>
+    </div>
+   </div>
+  </section>
+  <section class="page" id="settingsPage">
+   <h2>⚙️ Pengaturan</h2>
+   <div class="card">
+    <button class="primary full" id="settingsTheme">Ganti Mode Terang / Gelap</button>
+    <button class="primary full" id="settingsCountry">🇮🇩 Bahasa Indonesia / 🇬🇧 English</button>
+    <button class="primary full" id="logoutBtn" style="background:#e53935">KELUAR</button>
+   </div>
+  </section>
+ </main>
+ <nav class="bottom">
+  <button data-page="homePage"><span>🏠</span>Beranda</button>
+  <button data-page="giveawayPage"><span>🎁</span>Giveaway</button>
+  <button data-page="accountPage"><span>👤</span>Akun</button>
+  <button data-page="settingsPage"><span>⚙️</span>Pengaturan</button>
+ </nav>
+</section>
+<div id="noticeModal" class="hidden" style="position:fixed;inset:0;z-index:11;background:#0008;display:flex;align-items:flex-start;justify-content:center;padding:90px 14px"><div class="card" style="width:100%;max-width:420px;padding:14px 0;text-align:center;max-height:70vh;overflow:auto"><h3>🔔 Notifikasi</h3><div id="noticeList"></div><button type="button" class="primary" id="noticeClose">Tutup</button></div></div>
+<aside id="sidebar">
+ <h2>ZEPP STORE</h2>
+ <button data-page="homePage">🏠 Beranda</button>
+ <button data-page="giveawayPage">🎁 Giveaway</button>
+ <button data-page="accountPage">👤 Akun Saya</button>
+ <button data-page="donatePage">💸 Donasi</button>
+ <button data-page="settingsPage">⚙️ Pengaturan</button>
+ <button id="sideLogout">🚪 Keluar</button>
+ <button id="closeMenu">❌ Tutup Menu</button>
+</aside>
+<script>
+let lang=localStorage.getItem('zeppLang')||'id';
+const $=id=>document.getElementById(id);
+const VALID_GIVEAWAY_CODE='DIMUKA-1A2B3C4D';
+const getUsers=()=>JSON.parse(localStorage.getItem('zeppUsers')||'{}');
+const saveUsers=u=>localStorage.setItem('zeppUsers',JSON.stringify(u));
+const userData=()=>getUsers()[currentUser]||{};
+let currentUser=localStorage.getItem('zeppSession');
+const BADGE='<svg class="verified-badge" viewBox="0 0 24 24" width="20" height="20" aria-label="Terverifikasi" role="img"><circle cx="12" cy="12" r="10" fill="#1685ed"/><path d="M8.5 12.3l2.3 2.3 4.8-5.1" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function setName(node,name,ok,tail=''){
+ node.textContent=name;
+ if(ok)node.insertAdjacentHTML('beforeend',BADGE);
+ if(tail)node.append(tail);
+ return node;
+}
+function showBox(register){
+ $('loginBox').classList.toggle('hidden',register);
+ $('registerBox').classList.toggle('hidden',!register);
+}
+function showAuth(){$('auth').classList.remove('hidden');$('app').classList.add('hidden');showBox(false)}
+function openApp(){$('auth').classList.add('hidden');$('app').classList.remove('hidden');loadProfile();renderGiveawayStatus()}
+function login(name){currentUser=name;localStorage.setItem('zeppSession',name)}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ $('sidebar').style.display='none';
+ if(id==='giveawayPage')renderGiveawayStatus();
+}
+$('showRegister').onclick=()=>showBox(true);
+$('showLogin').onclick=()=>showBox(false);
+$('registerBtn').onclick=()=>{
+ const name=$('regUser').value.trim(),password=$('regPass').value;
+ if(!name||!password){alert('Isi nama pengguna dan kata sandi!');return}
+ const users=getUsers();
+ if(users[name]){alert('Nama pengguna sudah digunakan!');return}
+ users[name]={password,photo:'',banner:'',verified:false};
+ saveUsers(users);login(name);
+ alert('Pendaftaran berhasil!');openApp();
+};
+$('loginBtn').onclick=()=>{
+ const name=$('loginUser').value.trim(),users=getUsers();
+ if(!users[name]||users[name].password!==$('loginPass').value){alert('Nama pengguna atau kata sandi salah!');return}
+ login(name);openApp();
+};
+function loadProfile(){
+ if(!currentUser)return;
+ updateNotices();
+ const d=userData(),ok=Boolean(d.verified);
+ $('displayName').textContent=currentUser;
+ $('editName').value=currentUser;
+ $('profilePreview').src=d.photo||'https://placehold.co/150x150?text=User';
+ $('topAvatar').src=d.photo||'https://placehold.co/100x100?text=User';
+ $('coverPreview').style.backgroundImage=d.banner?'url("'+d.banner+'")':'';
+ $('verifiedBadge').classList.toggle('hidden',!ok);
+ $('memberStatus').textContent=(ok?'Member Terverifikasi ZEPP STORE':'Member ZEPP STORE')+' ·'+idTag(currentUser);
+}
+function setStatus(text,cls){$('giveawayStatus').textContent=text;$('giveawayStatus').className=cls}
+function renderGiveawayStatus(){
+ if(!currentUser)return;
+ if(userData().verified)setStatus('Lencana centang biru sudah aktif di akun ini.','status-ok');
+ else setStatus('','');
+}
+$('claimGiveawayBtn').onclick=()=>{
+ if(!currentUser)return;
+ const code=$('giveawayCode').value.trim().toUpperCase();
+ if(!code)return setStatus('Silakan masukkan kode giveaway terlebih dahulu.','status-err');
+ if(code!==VALID_GIVEAWAY_CODE)return setStatus('Kode giveaway tidak valid.','status-err');
+ const users=getUsers();
+ if(!users[currentUser])return;
+ users[currentUser].verified=true;
+ saveUsers(users);
+ $('giveawayCode').value='';
+ loadProfile();
+ setStatus('Berhasil! Kode diklaim dan centang biru sudah aktif di profilmu.','status-ok');
+};
+function readImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file)return resolve(null);
+  if(file.size>2*1024*1024){alert('Ukuran gambar maksimal 2 MB.');return reject(new Error('File terlalu besar'))}
+  const r=new FileReader();
+  r.onload=()=>resolve(r.result);
+  r.onerror=()=>reject(new Error('Gagal membaca file'));
+  r.readAsDataURL(file);
+ });
+}
+$('saveProfile').onclick=async()=>{
+ const users=getUsers(),old=users[currentUser],name=$('editName').value.trim();
+ if(!name){alert('Nama pengguna tidak boleh kosong');return}
+ if(name!==currentUser&&users[name]){alert('Nama pengguna sudah digunakan');return}
+ try{
+  const photo=await readImage($('photoFile').files[0]);
+  const banner=await readImage($('bannerFile').files[0]);
+  users[name]={...old,photo:photo??(old.photo||''),banner:banner??(old.banner||''),verified:Boolean(old.verified)};
+  if(name!==currentUser)delete users[currentUser];
+  saveUsers(users);login(name);
+  $('photoFile').value='';$('bannerFile').value='';
+  loadProfile();alert('Profil berhasil disimpan!');
+ }catch(e){
+  if(e&&e.message==='Gagal membaca file')alert('Terjadi kesalahan saat membaca gambar.');
+ }
+};
+function logout(){
+ localStorage.removeItem('zeppSession');currentUser=null;
+ $('loginUser').value='';$('loginPass').value='';$('giveawayCode').value='';
+ $('sidebar').style.display='none';showAuth();
+}
+$('logoutBtn').onclick=logout;$('sideLogout').onclick=logout;
+function setTheme(mode){
+ document.body.classList.toggle('dark',mode==='dark');
+ localStorage.setItem('zeppTheme',mode);
+ $('themeBtn').textContent=mode==='dark'?'☀️':'🌙';
+}
+$('themeBtn').onclick=$('settingsTheme').onclick=()=>setTheme(document.body.classList.contains('dark')?'light':'dark');
+setTheme(localStorage.getItem('zeppTheme')||'light');
+$('menuBtn').onclick=()=>$('sidebar').style.display='block';
+$('closeMenu').onclick=()=>$('sidebar').style.display='none';
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+$('profileTop').onclick=()=>showPage('accountPage');
+function notices(){
+ const verified=Boolean(userData().verified);
+ return [
+  {key:'join',text:'👋 Anda sudah bergabung. Selamat datang di ZEPP STORE, '+currentUser+'!'},
+  verified
+   ?{key:'claimed',text:'🎉 Kode giveaway sudah diklaim. Anda mendapat centang biru.'}
+   :{key:'unclaimed',text:'🎁 Kode giveaway belum diklaim. Buka menu Giveaway untuk mendapat centang biru.'}
+ ];
+}
+function updateNotices(){
+ const seen=userData().seen||[],n=notices().filter(x=>!seen.includes(x.key)).length;
+ const badge=$('noticeBtn').querySelector('.badge');
+ badge.textContent=n;badge.classList.toggle('hidden',!n);
+}
+$('noticeBtn').onclick=()=>{
+ $('noticeList').textContent='';
+ notices().forEach(x=>{
+  const d=document.createElement('div');d.className='note';d.textContent=x.text;
+  $('noticeList').appendChild(d);
+ });
+ $('noticeModal').classList.remove('hidden');
+ const users=getUsers();
+ users[currentUser].seen=notices().map(x=>x.key);
+ saveUsers(users);updateNotices();
+};
+$('noticeClose').onclick=()=>$('noticeModal').classList.add('hidden');
+document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>{
+ const price=Number(b.dataset.price).toLocaleString('id-ID');
+ const msg=encodeURIComponent(lang==='en'?'Hello ZEPP STORE Admin, I want to buy '+tr(b.dataset.name)+' for Rp'+price:'Halo Admin ZEPP STORE, saya ingin membeli '+b.dataset.name+' seharga Rp'+price);
+ window.open('https://wa.me/62895622611329?text='+msg,'_blank');
+});
+if(navigator.getBattery){
+ navigator.getBattery().then(b=>{
+  const update=()=>$('battery').textContent=Math.round(b.level*100)+'%';
+  update();b.addEventListener('levelchange',update);
+ }).catch(()=>$('battery').textContent='--%');
+}
+let selectedNominal=5000;
+const formatRp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+function updateNominal(val){
+ selectedNominal=Math.max(0,parseInt(val,10)||0);
+ $('qrAmountText').textContent=formatRp(selectedNominal);
+ document.querySelectorAll('.nominal-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.val)===selectedNominal));
+}
+[1000,2000,5000,10000,15000,20000,25000,50000].forEach(v=>{
+ const b=document.createElement('button');
+ b.type='button';b.className='nominal-btn';b.dataset.val=v;b.textContent=formatRp(v);
+ b.onclick=()=>{$('customNominal').value=v;updateNominal(v)};
+ $('nominalList').appendChild(b);
+});
+updateNominal(5000);
+$('customNominal').oninput=e=>updateNominal(e.target.value);
+$('customNominal').onchange=e=>{
+ e.target.value=Math.max(100,parseInt(e.target.value,10)||100);
+ updateNominal(e.target.value);
+};
+$('saveQrBtn').onclick=()=>{
+ const pic=new Image();
+ pic.onload=()=>{
+  const c=document.createElement('canvas');
+  c.width=c.height=570;
+  c.getContext('2d').drawImage(pic,0,0,570,570);
+  const a=document.createElement('a');
+  a.href=c.toDataURL('image/png');
+  a.download='qris-zepp-sture.png';
+  document.body.appendChild(a);a.click();a.remove();
+ };
+ pic.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString($('qrSvg')));
+};
+function tick(){
+ const now=new Date(),h=now.getHours();
+ $('clockTime').textContent=[h,now.getMinutes(),now.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
+ $('greeting').textContent='Selamat '+(h>=4&&h<11?'pagi':h>=11&&h<15?'siang':h>=15&&h<18?'sore':'malam');
+ $('clockDate').textContent=now.toLocaleDateString(lang==='en'?'en-GB':'id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+tick();setInterval(tick,1000);
+$('clockBar').onclick=()=>{
+ const hidden=$('clockDate').classList.toggle('hidden');
+ $('clockBar').setAttribute('aria-expanded',!hidden);
+};
+function ensureIds(){
+ const users=getUsers();
+ let max=Math.max(0,...Object.values(users).map(u=>u.id||0)),changed=false;
+ Object.values(users).forEach(u=>{if(!u.id){u.id=++max;changed=true}});
+ if(changed)saveUsers(users);
+ return users;
+}
+const idTag=name=>{const u=ensureIds()[name];return u?' #'+u.id:''};
+// Ubah di sini. Untuk foto, isi photo dengan nama file, misalnya 'admin.jpg'.
+const TEAM=[
+ {role:'Admin',name:'Zeryz',id:1,photo:'data:image/jpeg;base64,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'},
+ {role:'Owner',name:'',id:null,photo:''}
+];
+TEAM.forEach(t=>{
+ const card=document.createElement('div');card.className='card';
+ const ava=document.createElement('div');ava.className='ava';
+ if(t.photo)ava.style.backgroundImage='url("'+t.photo+'")';
+ else ava.textContent=t.name?t.name.charAt(0):'?';
+ const name=document.createElement('b');setName(name,t.name||'Belum ada',Boolean(t.name));
+ const role=document.createElement('small');role.textContent=t.role+(t.id?' · #'+t.id:'');
+ card.append(ava,name,role);$('teamList').appendChild(card);
+});
+if(currentUser&&getUsers()[currentUser])openApp();
+else showAuth();
+const EN={"Masuk Akun": "Account Login", "MASUK": "LOG IN", "Nama pengguna": "Username", "Kata sandi": "Password", "Buat nama pengguna": "Create a username", "Buat kata sandi": "Create a password", "Belum punya akun?": "No account yet?", "BUAT AKUN / DAFTAR": "CREATE ACCOUNT / SIGN UP", "Daftar Akun": "Sign Up", "DAFTAR SEKARANG": "SIGN UP NOW", "Sudah punya akun?": "Already have an account?", "KEMBALI MASUK": "BACK TO LOGIN", "SELAMAT DATANG DI TOKO KAMI": "WELCOME TO OUR STORE", "Tempat jual beli akun game terpercaya": "A trusted place to buy and sell game accounts", "Produk Terbaru": "Latest Products", "Akun FF Sultan": "FF Sultan Account", "Akun FF Elite": "FF Elite Account", "Akun FF Murah": "FF Budget Account", "BELI": "BUY", "Tim ZEPP STORE": "ZEPP STORE Team", "Owner": "Owner", "DUKUNGAN": "SUPPORT", "Kalian semua ❤️": "All of you ❤️", "Klaim Kode Giveaway": "Claim Giveaway Code", "Masukkan kode promo/giveaway untuk mengaktifkan lencana centang biru pada profil akunmu.": "Enter a promo/giveaway code to activate the blue check badge on your profile.", "Kode Giveaway": "Giveaway Code", "Masukkan kode (misal: DIMUKA-1A2B3C4D)": "Enter code (e.g. DIMUKA-1A2B3C4D)", "KLAIM KODE": "CLAIM CODE", "Akun Saya": "My Account", "Pengguna": "User", "Edit Profil": "Edit Profile", "Foto Profil": "Profile Photo", "Foto profil": "Profile photo", "Banner Profil": "Profile Banner", "SIMPAN PROFIL": "SAVE PROFILE", "Donasi": "Donate", "Pilih nominal": "Choose an amount", "Atau ketik sendiri": "Or type your own", "Simpan gambar QR": "Save QR image", "Scan pakai DANA, GoPay, OVO, ShopeePay, atau m-banking. Penerima: Zepp Sture, Digital & Kreatif. Ketik nominal donasi sendiri di aplikasi pembayaran.": "Scan with DANA, GoPay, OVO, ShopeePay, or mobile banking. Recipient: Zepp Sture, Digital & Kreatif. Type the donation amount yourself in the payment app.", "Pengaturan": "Settings", "Ganti Mode Terang / Gelap": "Switch Light / Dark Mode", "KELUAR": "LOG OUT", "Keluar": "Log out", "Beranda": "Home", "Akun": "Account", "Tutup Menu": "Close Menu", "Notifikasi": "Notifications", "Tutup": "Close", "Profil": "Profile", "Buka chat": "Open chat", "Teman": "Friends", "ID kamu": "Your ID", "Salin": "Copy", "Tersalin": "Copied", "Cari": "Search", "Cari nama atau #ID": "Search name or #ID", "Ketik pesan...": "Type a message...", "Kirim": "Send", "Kirim foto": "Send photo", "Batal": "Cancel", "Balas": "Reply", "Teruskan": "Forward", "Hapus": "Delete", "Mengedit pesan": "Editing message", "Hapus pesan ini?": "Delete this message?", "Gagal menyalin.": "Copy failed.", "Tidak ditemukan.": "Not found.", "Belum ada akun lain di perangkat ini.": "No other accounts on this device yet.", "Belum ada pesan. Tulis yang pertama.": "No messages yet. Write the first one.", "Belum ada": "Not set", "Isi nama pengguna dan kata sandi!": "Enter a username and password!", "Nama pengguna sudah digunakan!": "Username is already taken!", "Nama pengguna sudah digunakan": "Username is already taken", "Nama pengguna tidak boleh kosong": "Username cannot be empty", "Nama pengguna atau kata sandi salah!": "Wrong username or password!", "Pendaftaran berhasil!": "Sign up successful!", "Lencana centang biru sudah aktif di akun ini.": "The blue check badge is already active on this account.", "Silakan masukkan kode giveaway terlebih dahulu.": "Please enter a giveaway code first.", "Kode giveaway tidak valid.": "Invalid giveaway code.", "Berhasil! Kode diklaim dan centang biru sudah aktif di profilmu.": "Success! Code claimed and the blue check is now on your profile.", "Ukuran gambar maksimal 2 MB.": "Maximum image size is 2 MB.", "Terjadi kesalahan saat membaca gambar.": "Something went wrong while reading the image.", "Profil berhasil disimpan!": "Profile saved!", "Gambar tidak bisa dibaca.": "The image could not be read.", "Penyimpanan penuh, pesan tidak tersimpan.": "Storage is full, the message was not saved.", "Penyimpanan penuh, pesan tidak terkirim.": "Storage is full, the message was not sent.", "Kode giveaway sudah diklaim. Anda mendapat centang biru.": "Giveaway code claimed. You got the blue check.", "Kode giveaway belum diklaim. Buka menu Giveaway untuk mendapat centang biru.": "Giveaway code not claimed yet. Open the Giveaway menu to get the blue check.", "Selamat pagi": "Good morning", "Selamat siang": "Good afternoon", "Selamat sore": "Good afternoon", "Selamat malam": "Good evening"};
+const RULES=[
+ [/^Anda sudah bergabung\. Selamat datang di ZEPP STORE, (.*)!$/,'You have joined. Welcome to ZEPP STORE, $1!'],
+ [/^Member Terverifikasi ZEPP STORE(.*)$/,'Verified ZEPP STORE Member$1'],
+ [/^Member ZEPP STORE(.*)$/,'ZEPP STORE Member$1'],
+ [/^Teman \((\d+)\)$/,'Friends ($1)'],
+ [/^Membalas ([\s\S]*)$/,'Replying to $1'],
+ [/^Pengirim: (.*)\nJam: ([^\n]*)(\nSudah diedit)?$/,(m,a,b,c)=>'Sender: '+a+'\nTime: '+b+(c?'\nEdited':'')],
+ [/^Anda menghapus pesan ini$/,'You deleted this message'],
+ [/^(.*) menghapus pesan ini$/,'$1 deleted this message'],
+ [/^ID kamu: (.*)$/,'Your ID: $1'],
+ [/^Owner( · #\d+)?$/,'Owner$1']
+];
+function tr(text){
+ if(lang!=='en')return String(text).replace(/^Owner\b/,'Pemilik');
+ const [,pre,core,post]=String(text).match(/^([^A-Za-z0-9#]*)([\s\S]*?)(\s*)$/);
+ if(Object.hasOwn(EN,core))return pre+EN[core]+post;
+ for(const [re,to] of RULES)if(re.test(core))return pre+core.replace(re,to)+post;
+ return String(text).replace('Diteruskan','Forwarded').replace('diedit','edited');
+}
+const source=new WeakMap();
+function swap(node,key,value,write){
+ let all=source.get(node);
+ if(!all)source.set(node,all={});
+ let r=all[key];
+ if(!r||value!==r.out)r=all[key]={src:value};
+ r.out=tr(r.src);
+ if(r.out!==value)write(r.out);
+}
+function translatePage(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n;
+ while((n=walker.nextNode())){
+  const p=n.parentElement;
+  if(p.closest('script,style,svg,#displayName,#pmName,.ava'))continue;
+  if(p.closest('.msg')&&!p.closest('.gone,small'))continue;
+  const node=n;
+  swap(node,'text',node.nodeValue,v=>node.nodeValue=v);
+ }
+ document.querySelectorAll('[placeholder],[aria-label],[alt]').forEach(e=>['placeholder','aria-label','alt'].forEach(a=>{
+  if(e.hasAttribute(a))swap(e,a,e.getAttribute(a),v=>e.setAttribute(a,v));
+ }));
+}
+const watcher=new MutationObserver(()=>applyLang());
+function applyLang(){
+ watcher.disconnect();
+ document.documentElement.lang=lang;
+ $('countryBtn').textContent=lang==='en'?'🇬🇧':'🇮🇩';
+ translatePage();
+ watcher.observe(document.body,{childList:true,characterData:true,subtree:true});
+}
+const nativeAlert=window.alert.bind(window),nativeConfirm=window.confirm.bind(window);
+window.alert=t=>nativeAlert(tr(t));
+window.confirm=t=>nativeConfirm(tr(t));
+$('countryBtn').onclick=$('settingsCountry').onclick=()=>{
+ lang=lang==='en'?'id':'en';
+ localStorage.setItem('zeppLang',lang);
+ tick();applyLang();
+};
+applyLang();
+</script>
+</body>
+</html>
